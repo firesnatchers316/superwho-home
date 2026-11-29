@@ -122,21 +122,39 @@ check("panel catalog covers capabilities and packages", function () {
     assert.ok(v && v.title);
     assert.ok(v.handles.length >= 3 && v.handles.length <= 4);
     assert.ok(v.kicker);
-    assert.ok(v.noLonger.indexOf("keeping up with posting and follow-up") !== -1 || id === "basics" || id === "coo" || id === "ceo" || v.noLonger.length > 10);
+    var topicDefault = logic.PANEL_TOPICS[id].noLonger;
+    assert.ok(topicDefault && topicDefault.length > 10, "missing default for " + id);
+    assert.ok(v.noLonger.indexOf(topicDefault.replace(/\.+$/, "")) === 0, id + " should start with its topic default");
+    if (id !== "social") {
+      assert.ok(topicDefault.indexOf("keeping up with posting and follow-up") === -1, id + " default should not be the posting line");
+    }
+    assert.ok(v.noLonger.indexOf("keeping up with posting and follow-up") !== -1, id + " should tie in the known pain");
+    assert.ok(v.noLonger.indexOf("You no longer have to carry this yourself:") === -1);
     assert.ok(v.stillGet.length > 10);
     assert.ok((v.title + v.kicker + v.handles.join(" ") + v.noLonger + v.stillGet + (v.note || "")).indexOf("\u2014") === -1);
   });
   assert.strictEqual(logic.PANEL_KICKER, "Your SuperWho team handles this, so you don't have to");
   var social = logic.buildPanelView("social", "coaching", "keeping up with posting");
   assert.strictEqual(social.kicker, logic.PANEL_KICKER);
+  assert.ok(social.noLonger.indexOf("invent, post, and follow up") !== -1);
   assert.ok(social.noLonger.indexOf("keeping up with posting") !== -1);
   assert.ok(social.stillGet.indexOf("coaching") !== -1);
   var coo = logic.buildPanelView("coo");
+  assert.strictEqual(coo.noLonger, "You no longer run the daily operation yourself: chasing posts, follow-ups, invoices and calendars.");
   assert.ok(/\$10k to \$20k/.test(coo.note));
   assert.ok(/10x/.test(coo.stillGet));
+  var cooPain = logic.buildPanelView("coo", "coaching", "keeping up with posting and follow-up");
+  assert.ok(cooPain.noLonger.indexOf("run the daily operation yourself") === 0 || cooPain.noLonger.indexOf("You no longer run the daily operation yourself") === 0);
+  assert.ok(cooPain.noLonger.indexOf("chasing posts, follow-ups, invoices and calendars") !== -1);
+  assert.ok(cooPain.noLonger.indexOf("keeping up with posting and follow-up") !== -1);
+  assert.ok(cooPain.noLonger.indexOf("You no longer have to carry this yourself:") === -1);
   var ceo = logic.buildPanelView("ceo");
+  assert.strictEqual(ceo.noLonger, "You no longer manage every team and moving part; you set the direction and your SuperWho teams carry it out.");
   assert.ok(/multiple/i.test(ceo.title));
   assert.ok(/oversee/.test(ceo.handles.join(" ")));
+  var ceoPain = logic.buildPanelView("ceo", "coaching", "I can't keep up with follow-up");
+  assert.ok(ceoPain.noLonger.indexOf("You no longer manage every team and moving part") === 0);
+  assert.ok(ceoPain.noLonger.indexOf("I can't keep up with follow-up") !== -1);
 });
 
 check("panel tags are stripped and drive the panel list", function () {

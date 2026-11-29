@@ -201,7 +201,7 @@
         "Receivables and finance analytics",
         "Calendar, calls, and texts"
       ],
-      noLonger: "You no longer have to keep all of that in your head, or do it yourself.",
+      noLonger: "You no longer run the daily operation yourself: chasing posts, follow-ups, invoices and calendars.",
       stillGet: "Your desire to get to 10x, and your ability to move toward it, can both grow, because the team is on the Hows.",
       keywords: ["coo package", "the coo", "coo package"]
     },
@@ -215,7 +215,7 @@
         "You oversee the operation",
         "The teams handle the Hows day to day"
       ],
-      noLonger: "You no longer have to manage every How across every area yourself.",
+      noLonger: "You no longer manage every team and moving part; you set the direction and your SuperWho teams carry it out.",
       stillGet: "You still set the direction, and the teams carry the work, so your ability to reach for 10x can grow with you.",
       keywords: ["ceo package", "multiple-teams", "multiple teams", "the ceo"]
     }
@@ -233,11 +233,23 @@
     return "You still get the results, without you having to do what you used to do.";
   }
 
+  function decapPhrase(s) {
+    s = String(s || "");
+    if (!s) return s;
+    if (/^(i|i'm|i am|we|we're|we are|my|our)\b/i.test(s) || /^[A-Z]{2,}/.test(s)) return s;
+    return s.charAt(0).toLowerCase() + s.slice(1);
+  }
+
   function noLongerFor(id, work, pain) {
     var meta = PANEL_TOPICS[id] || {};
-    var p = clipText(pain, 90);
-    if (p) return "You no longer have to carry this yourself: " + p + ".";
-    return meta.noLonger || "You no longer have to do this the old way.";
+    var base = (meta.noLonger || "You no longer have to do this the old way.").replace(/\.+$/, "");
+    var p = clipText(pain, 90).replace(/\.+$/, "");
+    if (!p) return base + ".";
+    if (base.toLowerCase().indexOf(p.toLowerCase()) !== -1) return base + ".";
+    if (/^(i|i'm|i am|we|we're|we are|my|our)\b/i.test(p)) {
+      return base + ". That includes what you described: " + p + ".";
+    }
+    return base + ". That includes " + decapPhrase(p) + ".";
   }
 
   function stillGetFor(id, work, pain) {
