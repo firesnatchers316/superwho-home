@@ -1,4 +1,4 @@
-/* SuperWho home chat: opening flow, demo prompts, and turn-taking helpers.
+/* SuperWho home chat: opening flow, demo prompts, turn-taking, and capability panels.
    Loaded by index.html and by node sw-chat-selftest.js. */
 (function (root) {
   var END_SILENCE_MS = 2300;
@@ -14,10 +14,342 @@
   var TOUGHEST_ASK = "What's the toughest part of your work right now?";
   var IF_FIXED_ASK = "And if that got fixed, what would change for you?";
 
+  var PANEL_KICKER = "Your SuperWho team handles this, so you don't have to";
+  var PANEL_IDS = [
+    "social", "marketing", "content", "community", "calendar", "texts", "calls",
+    "website", "receivables", "finance", "research", "emails", "spreadsheets", "ops",
+    "basics", "coo", "ceo"
+  ];
+  var PACKAGE_IDS = { basics: true, coo: true, ceo: true };
+  var MAX_CAPABILITY_PANELS = 4;
+
+  var PANEL_TOPICS = {
+    social: {
+      title: "Social media",
+      handles: [
+        "Plan what gets posted",
+        "Draft and refine the posts",
+        "Publish on schedule",
+        "Stay in the conversation"
+      ],
+      noLonger: "You no longer have to invent, post, and follow up every day on your own.",
+      keywords: ["social media", "instagram", "facebook", "tiktok", "linkedin posting", "the posts", "social posting"]
+    },
+    marketing: {
+      title: "Marketing",
+      handles: [
+        "Research the message",
+        "Shape the offers",
+        "Run the follow-through",
+        "Keep the pipeline visible"
+      ],
+      noLonger: "You no longer have to carry the whole marketing load yourself.",
+      keywords: ["marketing", "lead gen", "the pipeline", "the offers"]
+    },
+    content: {
+      title: "Content creation",
+      handles: [
+        "Find the stories worth telling",
+        "Draft the writing and scripts",
+        "Edit until it's ready",
+        "Package it for each channel"
+      ],
+      noLonger: "You no longer have to start from a blank page every time.",
+      keywords: ["content creation", "creating content", "scripts", "write the content"]
+    },
+    community: {
+      title: "Community and courses",
+      handles: [
+        "Stand up the community",
+        "Build the modules and courses",
+        "Welcome and guide members",
+        "Keep the space healthy"
+      ],
+      noLonger: "You no longer have to build and tend every piece of the community yourself.",
+      keywords: ["community building", "community management", "modules", "courses", "course and module"]
+    },
+    calendar: {
+      title: "Calendar",
+      handles: [
+        "Hold your calendar",
+        "Coordinate the team",
+        "Set the reminders",
+        "Protect the time that matters"
+      ],
+      noLonger: "You no longer have to be the one juggling every appointment.",
+      keywords: ["calendar", "calendars", "scheduling", "appointments"]
+    },
+    texts: {
+      title: "Texts",
+      handles: [
+        "Draft the texts",
+        "Send them at the right time",
+        "Follow up with people who reply",
+        "Keep the tone in your voice"
+      ],
+      noLonger: "You no longer have to write and send every text yourself.",
+      keywords: ["text messages", "creating and sending texts", "sending texts", "the texts"]
+    },
+    calls: {
+      title: "Voice calls",
+      handles: [
+        "Prepare the call",
+        "Place calls to clients and prospects",
+        "Capture what was said",
+        "Follow up after"
+      ],
+      noLonger: "You no longer have to place every client or prospect call yourself.",
+      keywords: ["voice calls", "phone calls", "placing calls", "make calls", "call clients", "call prospects"]
+    },
+    website: {
+      title: "Website",
+      handles: [
+        "Build and update the site",
+        "Keep it current",
+        "Handle the small fixes",
+        "Watch how people use it"
+      ],
+      noLonger: "You no longer have to chase every website update yourself.",
+      keywords: ["website development", "website management", "the website", "web site"]
+    },
+    receivables: {
+      title: "Receivables",
+      handles: [
+        "Track what's owed",
+        "Send the reminders",
+        "Follow up on collections",
+        "Keep a clear report"
+      ],
+      noLonger: "You no longer have to chase every outstanding payment on your own.",
+      keywords: ["receivables", "collections", "what's owed", "invoices"]
+    },
+    finance: {
+      title: "Finance analytics",
+      handles: [
+        "Show where the money is going",
+        "Flag what's getting missed",
+        "Tie the numbers to your objective",
+        "Offer clear recommendations"
+      ],
+      noLonger: "You no longer have to dig through the numbers alone to see what's getting missed.",
+      keywords: ["finance analytics", "financial analytics", "where the money", "where money is going", "what's getting missed"]
+    },
+    research: {
+      title: "Research",
+      handles: [
+        "Gather the context",
+        "Summarize what matters",
+        "Keep a brief you can use",
+        "Bring back recommendations"
+      ],
+      noLonger: "You no longer have to do all the digging before you can decide.",
+      keywords: ["research"]
+    },
+    emails: {
+      title: "Emails",
+      handles: [
+        "Draft the emails",
+        "Keep the follow-ups moving",
+        "Organize what comes in",
+        "Stay on top of what needs a reply"
+      ],
+      noLonger: "You no longer have to live in the inbox to keep things moving.",
+      keywords: ["emails", "the inbox", "email follow"]
+    },
+    spreadsheets: {
+      title: "Books and reports",
+      handles: [
+        "Manage the spreadsheets",
+        "Write the reports",
+        "Keep the books in order",
+        "Turn the numbers into a brief"
+      ],
+      noLonger: "You no longer have to build every spreadsheet and report by hand.",
+      keywords: ["spreadsheets", "writing books", "write your books", "the reports", "books and reports"]
+    },
+    ops: {
+      title: "Sales and operations",
+      handles: [
+        "Support the sales follow-through",
+        "Keep the back office moving",
+        "Track the details",
+        "Surface what needs your eye"
+      ],
+      noLonger: "You no longer have to hold all of the daily ops in your head.",
+      keywords: ["sales support", "daily ops", "operations", "back office"]
+    },
+    basics: {
+      title: "The SuperWho page",
+      kicker: "The essentials, and a foot in the door",
+      handles: [
+        "A smart page that works while you're away",
+        "The first conversations, handled",
+        "A clear next step for people who reach out",
+        "The basics, covered"
+      ],
+      noLonger: "You no longer have to be the only one watching the door.",
+      stillGet: "You still get those first results, and a way in. For more of the work, there is a fuller team.",
+      keywords: ["smart page", "superwho page", "basic package", "the essentials", "foot in the door"]
+    },
+    coo: {
+      title: "The COO package",
+      kicker: "A full SuperWho team, so you don't have to carry the How",
+      note: "For serious business owners doing at least $10k to $20k a month, who want to reach 10x.",
+      handles: [
+        "Social, marketing, and sales support",
+        "Content, community, and daily ops",
+        "Receivables and finance analytics",
+        "Calendar, calls, and texts"
+      ],
+      noLonger: "You no longer have to keep all of that in your head, or do it yourself.",
+      stillGet: "Your desire to get to 10x, and your ability to move toward it, can both grow, because the team is on the Hows.",
+      keywords: ["coo package", "the coo", "coo package"]
+    },
+    ceo: {
+      title: "The CEO multiple-teams package",
+      kicker: "Several SuperWho teams, reporting to you",
+      note: "For serious owners ready to oversee more than one team.",
+      handles: [
+        "Multiple SuperWho teams on the work",
+        "Each team reports to you and to your lead SuperWho",
+        "You oversee the operation",
+        "The teams handle the Hows day to day"
+      ],
+      noLonger: "You no longer have to manage every How across every area yourself.",
+      stillGet: "You still set the direction, and the teams carry the work, so your ability to reach for 10x can grow with you.",
+      keywords: ["ceo package", "multiple-teams", "multiple teams", "the ceo"]
+    }
+  };
+
   function clipText(s, n) {
     s = String(s || "").replace(/\s+/g, " ").trim();
     if (s.length <= n) return s;
     return s.slice(0, n).replace(/\s+\S*$/, "") + "...";
+  }
+
+  function stillGetDefault(work) {
+    var w = clipText(work, 48);
+    if (w) return "You still get the results you're working toward in " + w + ", without doing this the old way.";
+    return "You still get the results, without you having to do what you used to do.";
+  }
+
+  function noLongerFor(id, work, pain) {
+    var meta = PANEL_TOPICS[id] || {};
+    var p = clipText(pain, 90);
+    if (p) return "You no longer have to carry this yourself: " + p + ".";
+    return meta.noLonger || "You no longer have to do this the old way.";
+  }
+
+  function stillGetFor(id, work, pain) {
+    var meta = PANEL_TOPICS[id] || {};
+    if (meta.stillGet) return meta.stillGet;
+    return stillGetDefault(work);
+  }
+
+  function buildPanelView(id, work, pain) {
+    var meta = PANEL_TOPICS[id];
+    if (!meta) return null;
+    return {
+      id: id,
+      title: meta.title,
+      kicker: meta.kicker || PANEL_KICKER,
+      note: meta.note || "",
+      handles: meta.handles.slice(),
+      noLonger: noLongerFor(id, work, pain),
+      stillGet: stillGetFor(id, work, pain),
+      isPackage: !!PACKAGE_IDS[id]
+    };
+  }
+
+  function parsePanelTags(text) {
+    var ids = [];
+    var seen = {};
+    var clean = String(text || "").replace(/\[\[\s*panel\s*:\s*([a-z]+)\s*\]\]/gi, function (_, id) {
+      id = String(id || "").toLowerCase();
+      if (PANEL_TOPICS[id] && !seen[id]) {
+        seen[id] = true;
+        ids.push(id);
+      }
+      return "";
+    });
+    clean = clean.replace(/\n{3,}/g, "\n\n").replace(/[ \t]+\n/g, "\n").trim();
+    return { ids: ids, clean: clean };
+  }
+
+  function detectPanelTopics(text) {
+    var raw = String(text || "");
+    var lower = raw.toLowerCase();
+    var hits = [];
+    PANEL_IDS.forEach(function (id) {
+      var keys = (PANEL_TOPICS[id] && PANEL_TOPICS[id].keywords) || [];
+      var best = -1;
+      keys.forEach(function (k) {
+        var i = lower.indexOf(k);
+        if (i !== -1 && (best === -1 || i < best)) best = i;
+      });
+      if (best !== -1) hits.push({ id: id, at: best });
+    });
+    hits.sort(function (a, b) { return a.at - b.at; });
+    return hits.map(function (h) { return h.id; });
+  }
+
+  function limitPanelIds(ids) {
+    var out = [];
+    var seen = {};
+    var caps = 0;
+    (ids || []).forEach(function (id) {
+      if (!id || seen[id] || !PANEL_TOPICS[id]) return;
+      var isPack = !!PACKAGE_IDS[id];
+      if (!isPack && caps >= MAX_CAPABILITY_PANELS) return;
+      seen[id] = true;
+      if (!isPack) caps += 1;
+      out.push(id);
+    });
+    return out;
+  }
+
+  function panelsForReply(text, work, pain) {
+    var tagged = parsePanelTags(text);
+    var ids = tagged.ids.length ? tagged.ids : detectPanelTopics(tagged.clean);
+    ids = limitPanelIds(ids);
+    var views = [];
+    ids.forEach(function (id) {
+      var view = buildPanelView(id, work, pain);
+      if (view) views.push(view);
+    });
+    return { clean: tagged.clean, ids: ids, panels: views };
+  }
+
+  function topicMentionedIn(text, id) {
+    var lower = String(text || "").toLowerCase();
+    var keys = (PANEL_TOPICS[id] && PANEL_TOPICS[id].keywords) || [];
+    for (var i = 0; i < keys.length; i++) {
+      if (lower.indexOf(keys[i]) !== -1) return true;
+    }
+    return false;
+  }
+
+  function assignPanelsToParts(parts, panels) {
+    var map = {};
+    var leftover = [];
+    (panels || []).forEach(function (panel) {
+      var found = -1;
+      for (var i = 0; i < (parts || []).length; i++) {
+        if (topicMentionedIn(parts[i], panel.id)) { found = i; break; }
+      }
+      if (found === -1) leftover.push(panel);
+      else {
+        if (!map[found]) map[found] = [];
+        map[found].push(panel);
+      }
+    });
+    leftover.forEach(function (panel, n) {
+      var idx = Math.min((parts || []).length - 1, n);
+      if (idx < 0) idx = 0;
+      if (!map[idx]) map[idx] = [];
+      map[idx].push(panel);
+    });
+    return map;
   }
 
   function workReflectionPrompt(work) {
@@ -28,13 +360,17 @@
     return "The visitor's line of work is: \"" + clipText(work, 180) + "\". They said the toughest part of their work is: \"" + clipText(pain, 220) + "\". Give a brief, warm acknowledgement that reflects what they actually said, so it is clear you were listening. Then ask exactly this question: " + IF_FIXED_ASK + " One question only. Do not start a demo yet. Talk like a warm, confident, interested person, not a computer. Contractions, short sentences, no em dashes. Never say virtual assistant. Never promise specific results.";
   }
 
+  var PANEL_TAG_HINT = " When you discuss a capability or package, include a tag such as [[panel:social]] [[panel:marketing]] [[panel:content]] [[panel:community]] [[panel:calendar]] [[panel:texts]] [[panel:calls]] [[panel:website]] [[panel:receivables]] [[panel:finance]] [[panel:emails]] [[panel:spreadsheets]] [[panel:basics]] [[panel:coo]] [[panel:ceo]]. The page shows a visual and strips the tag. Never read the tags aloud or mention them.";
+
+  var PACKAGE_HINT = " After the essentials, help them transition. The smart page and the basic package cover the essentials. For serious business owners doing at least $10k to $20k a month who want to reach 10x, the COO package or the CEO multiple-teams package is the best fit. Describe what those packages do for them, a full team handling social, marketing, sales support, content, community, ops, receivables, finance analytics, calendar, calls, and texts, and for the CEO package, multiple teams they oversee, and what they will not have to think about anymore, so their desire for 10x and their ability to move toward it can both grow. Do not give package prices.";
+
   function demoPrompt(work, pain, change) {
-    return "You already asked about their line of work, the toughest part of that work, and what would change if that got fixed. Their line of work is: \"" + clipText(work, 180) + "\". The toughest part is: \"" + clipText(pain, 220) + "\". If that got fixed, they said: \"" + clipText(change, 220) + "\". Now stretch their imagination. Start with a SuperWho page only as a foot in the door, then go deeper on a full SuperWho dashboard and a team of SuperWhos, tailored to their line of work and this pain. Pick the most relevant of these and go deep enough that it feels like, wow, it can do that: marketing, research, emails, content creation, social media posting, community building, course and module creation, community management, calendars for them and their team, creating and sending texts, placing voice calls to clients and prospects, website development and management, receivables reports and collections, financial analytics (where money is going, what is getting missed, and recommendations tied to their main objective and the impact they want to make), spreadsheets, and writing books and reports. Do not give pricing. Do help the savings sink in: a SuperWho can save tens of thousands of dollars, even hundreds of thousands, by covering work that used to need paid people. Do not tell them to get rid of their human team. If being fiscally responsible matters to them, frame it that way: some of that work no longer has to be staffed the old way, and a SuperWho can handle it at a fraction of that cost. Explain that they would be surrounded by a team of SuperWhos who report to them and to their lead SuperWho. They oversee the whole operation, and the SuperWhos do the work. Talk like a warm, confident, interested person, not a computer. Contractions, short sentences, one idea at a time. No em dashes. Never say virtual assistant. Never promise specific results. After the demo, end with one question and mention the Get your Who next step. Visitor: " + clipText(change, 180);
+    return "You already asked about their line of work, the toughest part of that work, and what would change if that got fixed. Their line of work is: \"" + clipText(work, 180) + "\". The toughest part is: \"" + clipText(pain, 220) + "\". If that got fixed, they said: \"" + clipText(change, 220) + "\". Now stretch their imagination. Start with a SuperWho page only as a foot in the door, then go deeper on a full SuperWho dashboard and a team of SuperWhos, tailored to their line of work and this pain. Pick the most relevant of these and go deep enough that it feels like, wow, it can do that: marketing, research, emails, content creation, social media posting, community building, course and module creation, community management, calendars for them and their team, creating and sending texts, placing voice calls to clients and prospects, website development and management, receivables reports and collections, financial analytics (where money is going, what is getting missed, and recommendations tied to their main objective and the impact they want to make), spreadsheets, and writing books and reports." + PACKAGE_HINT + " Do not give pricing. Do help the savings sink in: a SuperWho can save tens of thousands of dollars, even hundreds of thousands, by covering work that used to need paid people. Do not tell them to get rid of their human team. If being fiscally responsible matters to them, frame it that way: some of that work no longer has to be staffed the old way, and a SuperWho can handle it at a fraction of that cost. Explain that they would be surrounded by a team of SuperWhos who report to them and to their lead SuperWho. They oversee the whole operation, and the SuperWhos do the work. Talk like a warm, confident, interested person, not a computer. Contractions, short sentences, one idea at a time. No em dashes. Never say virtual assistant. Never promise specific results. After the demo, end with one question and mention the Get your Who next step." + PANEL_TAG_HINT + " Visitor: " + clipText(change, 180);
   }
 
-  var PREVIEW_HINT = "Talk like a warm, caring person who is genuinely trying to help: confident, interested, unhurried. Use contractions and short sentences. Light fillers like So or Honestly only sparingly. Never sound like a computer or an AI. Never say \"virtual assistant\". No promised results or endorsements. No em dashes. One question at a time. SuperWho is a mission and a new way to live and work, not a tool or product. Ask what line of work they are in first, reflect on that, then the toughest part of their work, then what would change if that got fixed. After those answers, do not pitch only a SuperWho page. The page is just the foot in the door. Give a tailored demonstration of a full SuperWho dashboard and team (marketing, research, emails, content, social posting, community and courses, calendars, texts, voice calls, websites, receivables, financial analytics, spreadsheets, books and reports), picking what fits their work and pain, and go deep. Help savings sink in (tens or even hundreds of thousands of dollars) without pricing or telling them to fire their team. They would be surrounded by SuperWhos who report to them and to their lead SuperWho, and they oversee the work. End with one question and Get your Who. Then go deeper on that pain and the life they want (time, focus, family, calling). Connect Who Not How, 10x vs 2x, the Gap and the Gain, or Future Self if it fits. Jim built SuperWho to be that Who. FireSnatchers, from Jude 23, stands beside people doing kingdom work so it can grow. Facts only: Jim met Dr. Hardy in a private VIP session through Myron Golden's VIP program; Fiverr 628/512; Airbnb hosting and coaching. Tags: [[card:whos]] [[card:tenx]] [[card:mission]]. When you have name, business, need, and email or phone, add [[form|name=|business=|need=|email=|phone=|weeds=Lead gen]]. Do not say you already submitted it. Visitor: ";
+  var PREVIEW_HINT = "Talk like a warm, caring person who is genuinely trying to help: confident, interested, unhurried. Use contractions and short sentences. Light fillers like So or Honestly only sparingly. Never sound like a computer or an AI. Never say \"virtual assistant\". No promised results or endorsements. No em dashes. One question at a time. SuperWho is a mission and a new way to live and work, not a tool or product. Ask what line of work they are in first, reflect on that, then the toughest part of their work, then what would change if that got fixed. After those answers, do not pitch only a SuperWho page. The page is just the foot in the door. Give a tailored demonstration of a full SuperWho dashboard and team (marketing, research, emails, content, social posting, community and courses, calendars, texts, voice calls, websites, receivables, financial analytics, spreadsheets, books and reports), picking what fits their work and pain, and go deep. The smart page and basic package cover the essentials. For serious business owners doing at least $10k to $20k a month who want to reach 10x, the COO package or the CEO multiple-teams package is the best fit. Describe what those packages do and what they will not have to think about, so their desire for 10x and their ability to move toward it can both grow. Help savings sink in (tens or even hundreds of thousands of dollars) without pricing or telling them to fire their team. They would be surrounded by SuperWhos who report to them and to their lead SuperWho, and they oversee the work. End with one question and Get your Who. Then go deeper on that pain and the life they want (time, focus, family, calling). Connect Who Not How, 10x vs 2x, the Gap and the Gain, or Future Self if it fits. Jim built SuperWho to be that Who. FireSnatchers, from Jude 23, stands beside people doing kingdom work so it can grow. Facts only: Jim met Dr. Hardy in a private VIP session through Myron Golden's VIP program; Fiverr 628/512; Airbnb hosting and coaching. Tags: [[card:whos]] [[card:tenx]] [[card:mission]]. When discussing a capability or package, also add [[panel:social]] or [[panel:coo]] and the matching id. The page strips those tags. Do not read them aloud. When you have name, business, need, and email or phone, add [[form|name=|business=|need=|email=|phone=|weeds=Lead gen]]. Do not say you already submitted it. Visitor: ";
 
-  var MINI_HINT = "Rules: talk like a warm, caring person, not a computer or AI; contractions; short sentences; one question at a time; never say \"virtual assistant\"; no promised results or endorsements; no em dashes; ask line of work first, then the toughest part, then what would change if it got fixed; after that, demo a full SuperWho dashboard and team (not only a page) tailored to their work and pain; savings can be tens or hundreds of thousands without giving prices or telling them to fire their team; they oversee a team of SuperWhos; end with one question and Get your Who; SuperWho is a mission and a way of life, not a tool or product; tags [[card:whos]] [[card:tenx]] [[card:mission]] or [[form|name=|business=|need=|email=|phone=|weeds=Lead gen]] when ready. Visitor: ";
+  var MINI_HINT = "Rules: talk like a warm, caring person, not a computer or AI; contractions; short sentences; one question at a time; never say \"virtual assistant\"; no promised results or endorsements; no em dashes; ask line of work first, then the toughest part, then what would change if it got fixed; after that, demo a full SuperWho dashboard and team (not only a page) tailored to their work and pain; the smart page and basic package cover the essentials, and for serious owners doing at least $10k to $20k a month who want 10x, the COO package or the CEO multiple-teams package is the best fit; savings can be tens or hundreds of thousands without giving prices or telling them to fire their team; they oversee a team of SuperWhos; end with one question and Get your Who; add [[panel:social]] or [[panel:coo]] style tags when you discuss a capability or package, never read them aloud; SuperWho is a mission and a way of life, not a tool or product; tags [[card:whos]] [[card:tenx]] [[card:mission]] or [[form|name=|business=|need=|email=|phone=|weeds=Lead gen]] when ready. Visitor: ";
 
   function createUtteranceBuffer() {
     return { finals: [], interim: "" };
@@ -89,6 +425,9 @@
     IF_FIXED_ASK: IF_FIXED_ASK,
     PREVIEW_HINT: PREVIEW_HINT,
     MINI_HINT: MINI_HINT,
+    PANEL_KICKER: PANEL_KICKER,
+    PANEL_IDS: PANEL_IDS,
+    PANEL_TOPICS: PANEL_TOPICS,
     clipText: clipText,
     workReflectionPrompt: workReflectionPrompt,
     painAckPrompt: painAckPrompt,
@@ -98,7 +437,14 @@
     getCommittedText: getCommittedText,
     getDisplayText: getDisplayText,
     shouldSendUtterance: shouldSendUtterance,
-    textToSend: textToSend
+    textToSend: textToSend,
+    parsePanelTags: parsePanelTags,
+    detectPanelTopics: detectPanelTopics,
+    buildPanelView: buildPanelView,
+    panelsForReply: panelsForReply,
+    assignPanelsToParts: assignPanelsToParts,
+    limitPanelIds: limitPanelIds,
+    topicMentionedIn: topicMentionedIn
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = api;

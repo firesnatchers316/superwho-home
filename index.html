@@ -463,16 +463,31 @@
       pointer-events: none;
     }
     .sw-info-card {
+      position: relative;
       pointer-events: auto;
-      background: rgba(10, 20, 36, 0.88);
-      border: 1px solid rgba(246, 210, 90, 0.28);
-      box-shadow: 0 16px 40px rgba(0,0,0,0.35);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-radius: 16px;
-      padding: 14px 16px 14px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(22, 38, 64, 0.82), rgba(8, 17, 30, 0.92));
+      border: 1px solid rgba(240, 192, 64, 0.38);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+        0 0 36px rgba(240, 192, 64, 0.18),
+        0 22px 50px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(16px) saturate(1.15);
+      -webkit-backdrop-filter: blur(16px) saturate(1.15);
+      border-radius: 20px;
+      padding: 18px 18px 16px;
       color: #F8F4EC;
-      animation: swCardIn 0.45s ease;
+      animation: swCardIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sw-info-card::before {
+      content: "";
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      top: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(240, 192, 64, 0.85), transparent);
+      pointer-events: none;
     }
     .sw-info-card h3 {
       font-family: var(--serif);
@@ -509,8 +524,8 @@
       padding: 4px 6px;
     }
     @keyframes swCardIn {
-      from { opacity: 0; transform: translateY(10px) scale(0.98); }
-      to { opacity: 1; transform: none; }
+      from { opacity: 0; transform: translateY(18px) scale(0.96); filter: blur(8px); }
+      to { opacity: 1; transform: none; filter: none; }
     }
     .request-card {
       position: fixed;
@@ -582,7 +597,226 @@
       .hero-media .hero-poster { opacity: 1; }
       .live-demo-visual canvas, #sw-brain-fab { display: none !important; }
       .live-demo-fallback, .sw-brain-fallback { display: block !important; }
-      .sw-info-card, .request-card-inner { animation: none; }
+      .sw-info-card, .request-card-inner, .sw-cap-panel, .sw-cap-item, .sw-cap-meta { animation: none !important; }
+    }
+
+    .sw-panel-stage {
+      position: fixed;
+      left: auto;
+      right: max(20px, calc((100vw - min(1240px, 100vw)) / 2 + 12px));
+      top: max(64px, 10vh);
+      width: min(422px, 46vw);
+      max-height: calc(100svh - 200px - env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .sw-cap-panel {
+      pointer-events: auto;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(120% 80% at 0% 0%, rgba(240, 192, 64, 0.16), transparent 46%),
+        linear-gradient(180deg, rgba(22, 38, 64, 0.78), rgba(8, 17, 30, 0.9));
+      border: 1px solid rgba(240, 192, 64, 0.42);
+      border-radius: 24px;
+      padding: 22px 22px 18px;
+      color: #F8F4EC;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+        0 0 48px rgba(240, 192, 64, 0.2),
+        0 28px 70px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(20px) saturate(1.25);
+      -webkit-backdrop-filter: blur(20px) saturate(1.25);
+      transform-origin: 50% 80%;
+      animation: swPanelIn 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+      max-height: calc(100svh - 200px - env(safe-area-inset-bottom, 0px));
+      overflow: auto;
+    }
+    .sw-cap-panel::before {
+      content: "";
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      top: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 226, 122, 0.95), transparent);
+      pointer-events: none;
+    }
+    .sw-cap-panel::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      right: -50px;
+      top: -60px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(240, 192, 64, 0.2), transparent 68%);
+      pointer-events: none;
+    }
+    .sw-cap-panel.is-out {
+      animation: swPanelOut 0.48s ease forwards;
+    }
+    @keyframes swPanelIn {
+      from { opacity: 0; transform: translateY(28px) scale(0.94); filter: blur(10px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes swPanelOut {
+      from { opacity: 1; transform: none; filter: none; }
+      to { opacity: 0; transform: translateY(-14px) scale(0.98); filter: blur(6px); }
+    }
+    .sw-cap-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin: 0 28px 14px 0;
+      position: relative;
+      z-index: 1;
+    }
+    .sw-cap-icon {
+      flex: 0 0 48px;
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 30% 25%, rgba(255, 246, 194, 0.95), rgba(240, 192, 64, 0.2) 58%, rgba(16, 31, 53, 0.4) 100%);
+      box-shadow: 0 0 0 1px rgba(240, 192, 64, 0.45), 0 0 22px rgba(240, 192, 64, 0.35);
+      color: var(--gold-ink);
+    }
+    .sw-cap-icon svg { width: 24px; height: 24px; display: block; }
+    .sw-cap-copy { min-width: 0; }
+    .sw-cap-kicker {
+      margin: 0 36px 12px 0;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      line-height: 1.45;
+    }
+    .sw-cap-panel h3 {
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      margin: 0;
+      color: #F8F4EC;
+      line-height: 1.15;
+    }
+    .sw-cap-note {
+      margin: 0 0 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #E8D48A;
+      position: relative;
+      z-index: 1;
+    }
+    .sw-cap-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+    .sw-cap-item {
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 10px;
+      align-items: start;
+      font-size: 14.5px;
+      line-height: 1.4;
+      color: #E8EEF5;
+      opacity: 0;
+      animation: swItemIn 0.55s ease forwards;
+    }
+    .sw-cap-item:nth-child(1) { animation-delay: 0.28s; }
+    .sw-cap-item:nth-child(2) { animation-delay: 0.4s; }
+    .sw-cap-item:nth-child(3) { animation-delay: 0.52s; }
+    .sw-cap-item:nth-child(4) { animation-delay: 0.64s; }
+    @keyframes swItemIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+    .sw-cap-item i {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #FFF6C2, var(--gold));
+      box-shadow: 0 0 10px rgba(240, 192, 64, 0.55);
+      position: relative;
+    }
+    .sw-cap-item i::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 3px;
+      width: 7px;
+      height: 4px;
+      border-left: 1.5px solid var(--gold-ink);
+      border-bottom: 1.5px solid var(--gold-ink);
+      transform: rotate(-45deg);
+    }
+    .sw-cap-meta {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(240, 192, 64, 0.18);
+      display: grid;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+      animation: swItemIn 0.55s ease forwards;
+      animation-delay: 0.78s;
+      opacity: 0;
+    }
+    .sw-cap-meta p { margin: 0; font-size: 13.5px; line-height: 1.45; color: #D5DEE9; }
+    .sw-cap-meta strong {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin: 0 0 3px;
+    }
+    .sw-cap-still { color: #F4F7FB !important; }
+    .sw-cap-dismiss {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      border: 0;
+      background: rgba(8, 17, 30, 0.35);
+      color: rgba(232, 238, 245, 0.8);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+    }
+    .sw-cap-dismiss:hover { color: #fff; background: rgba(8, 17, 30, 0.55); }
+    @media (max-width: 768px) {
+      .sw-panel-stage {
+        left: 14px;
+        right: 14px;
+        width: auto;
+        top: calc(10px + env(safe-area-inset-top, 0px));
+        max-height: calc(100svh - 186px - env(safe-area-inset-bottom, 0px));
+      }
+      .sw-cap-panel {
+        padding: 16px 16px 14px;
+        border-radius: 20px;
+        max-height: calc(100svh - 186px - env(safe-area-inset-bottom, 0px));
+      }
+      .sw-cap-panel h3 { font-size: 22px; }
+      .sw-cap-item { font-size: 14px; }
     }
   </style>
   <style>
@@ -832,6 +1066,7 @@
 </aside>
 
 <div id="sw-chat-root">
+  <div id="swPanelStage" class="sw-panel-stage" aria-live="polite"></div>
   <button type="button" id="sw-chat-btn" aria-label="Chat with SuperWho">
     <span class="sw-orb" aria-hidden="true">
       <canvas id="sw-brain-fab" width="80" height="80"></canvas>
@@ -1063,6 +1298,7 @@
   })();
   </script>
 <script src="sw-chat-logic.js"></script>
+<script src="sw-panels.js"></script>
 <script>
 (function () {
   var API = "https://superwho-chat.fly.dev/api/chat"; // later: https://chat.superwho.io/api/chat
@@ -1200,10 +1436,48 @@
     if (ttsUrl) { try { URL.revokeObjectURL(ttsUrl); } catch (err) {} ttsUrl = null; }
   }
 
+  var panelTimers = [];
+  var pendingPanels = [];
+  function clearPanelTimers() {
+    panelTimers.forEach(function (t) { clearTimeout(t); });
+    panelTimers = [];
+  }
+  function cuePanels(list) {
+    if (!window.SuperWhoPanels || !list || !list.length) return;
+    list.forEach(function (view, i) {
+      var t = setTimeout(function () {
+        try { window.SuperWhoPanels.show(view); } catch (err) {}
+      }, i * 160);
+      panelTimers.push(t);
+    });
+  }
+  function schedulePanelsOverAudio(audio, panels, gen) {
+    if (!panels || !panels.length) return;
+    function arm() {
+      if (gen !== speakGen) return;
+      var dur = (audio && isFinite(audio.duration) && audio.duration > 0) ? audio.duration : Math.max(8, panels.length * 4);
+      panels.forEach(function (view, i) {
+        var slot = 0.35 + i * Math.max(2.8, (dur * 0.78) / Math.max(panels.length, 1));
+        var t = setTimeout(function () {
+          if (gen !== speakGen) return;
+          try { if (window.SuperWhoPanels) window.SuperWhoPanels.show(view); } catch (err) {}
+        }, slot * 1000);
+        panelTimers.push(t);
+      });
+    }
+    if (audio && isFinite(audio.duration) && audio.duration > 0) arm();
+    else if (audio) {
+      audio.addEventListener("loadedmetadata", function onMeta() {
+        audio.removeEventListener("loadedmetadata", onMeta);
+        arm();
+      });
+    } else arm();
+  }
   function cancelSpeech() {
     speakGen += 1;
     speakQueue = [];
     speakPending = false;
+    clearPanelTimers();
     stopTtsAudio();
     try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (err) {}
     syncOrb();
@@ -1215,6 +1489,7 @@
     s = s.replace(/`([^`]+)`/g, "$1");
     s = s.replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1");
     s = s.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+    s = s.replace(/\[\[\s*panel\s*:\s*[a-z]+\s*\]\]/gi, " ");
     s = s.replace(/^#{1,6}\s+/gm, "");
     s = s.replace(/(\*\*|__)([\s\S]*?)\1/g, "$2");
     s = s.replace(/(\*|_)([\s\S]*?)\1/g, "$2");
@@ -1357,8 +1632,16 @@
     });
   }
 
-  function speakEleven(cleaned, gen, onDone) {
+  function speakEleven(cleaned, gen, onDone, panelOpts) {
+    panelOpts = panelOpts || {};
     var text = cleaned.length > 600 ? cleaned.slice(0, 600) : cleaned;
+    var cued = false;
+    function startCues() {
+      if (cued || gen !== speakGen) return;
+      cued = true;
+      if (panelOpts.cue && panelOpts.cue.length) cuePanels(panelOpts.cue);
+      if (panelOpts.spread && panelOpts.spread.length) schedulePanelsOverAudio(ttsAudio, panelOpts.spread, gen);
+    }
     fetch(TTS_API, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -1375,7 +1658,7 @@
       stopTtsAudio();
       ttsUrl = URL.createObjectURL(blob);
       ttsAudio = new Audio(ttsUrl);
-      ttsAudio.onplay = function () { ttsPlaying = true; syncOrb(); };
+      ttsAudio.onplay = function () { ttsPlaying = true; syncOrb(); startCues(); };
       ttsAudio.onended = function () {
         ttsPlaying = false;
         if (onDone) onDone();
@@ -1384,21 +1667,31 @@
       ttsAudio.onerror = function () { ttsPlaying = false; syncOrb(); fallbackDevice(cleaned, gen, onDone); };
       var p = ttsAudio.play();
       if (p && p.then) {
-        p.then(function () { ttsPlaying = true; syncOrb(); }).catch(function () { fallbackDevice(cleaned, gen, onDone); });
+        p.then(function () { ttsPlaying = true; syncOrb(); startCues(); }).catch(function () { fallbackDevice(cleaned, gen, onDone); });
       } else {
-        ttsPlaying = true; syncOrb();
+        ttsPlaying = true; syncOrb(); startCues();
       }
     }).catch(function () {
       if (gen !== speakGen) return;
+      if (panelOpts.cue && panelOpts.cue.length) cuePanels(panelOpts.cue);
+      if (panelOpts.spread && panelOpts.spread.length) {
+        panelOpts.spread.forEach(function (view, i) {
+          var t = setTimeout(function () {
+            if (gen !== speakGen) return;
+            try { if (window.SuperWhoPanels) window.SuperWhoPanels.show(view); } catch (err) {}
+          }, 400 + i * 3200);
+          panelTimers.push(t);
+        });
+      }
       fallbackDevice(cleaned, gen, onDone);
     });
   }
 
-  function speakSequence(parts, gen, idx) {
+  function speakSequence(parts, gen, idx, partMap) {
     if (gen !== speakGen || !voiceOn || !isConversationOpen()) { speakPending = false; syncOrb(); return; }
     if (idx >= parts.length) { speakPending = false; syncOrb(); flushSpeakIdle(); return; }
     var cleaned = stripForSpeech(parts[idx] || "");
-    if (!cleaned) { speakSequence(parts, gen, idx + 1); return; }
+    if (!cleaned) { speakSequence(parts, gen, idx + 1, partMap); return; }
     function after() {
       if (gen !== speakGen) return;
       if (idx + 1 < parts.length) {
@@ -1406,7 +1699,7 @@
         var gap = /\?\s*$/.test(next) ? 750 : 600;
         setTimeout(function () {
           if (gen !== speakGen) return;
-          speakSequence(parts, gen, idx + 1);
+          speakSequence(parts, gen, idx + 1, partMap);
         }, gap);
       } else {
         speakPending = false;
@@ -1415,23 +1708,37 @@
       }
     }
     speakPending = true;
-    speakEleven(cleaned, gen, after);
+    speakEleven(cleaned, gen, after, { cue: (partMap && partMap[idx]) || [] });
   }
 
   function speak(text, opts) {
-    if (!voiceOn || !isConversationOpen()) return;
+    var panels = (opts && opts.panels) || pendingPanels || [];
+    pendingPanels = [];
+    function revealWithoutSpeech() {
+      if (!panels.length || !isConversationOpen()) return;
+      clearPanelTimers();
+      panels.forEach(function (view, i) {
+        var t = setTimeout(function () {
+          try { if (window.SuperWhoPanels) window.SuperWhoPanels.show(view); } catch (err) {}
+        }, 400 + i * 4200);
+        panelTimers.push(t);
+      });
+    }
+    if (!voiceOn || !isConversationOpen()) { revealWithoutSpeech(); return; }
     var parts = (opts && opts.parts && opts.parts.length) ? opts.parts : null;
     var cleaned = stripForSpeech(parts ? parts.join(" ") : text);
-    if (!cleaned) return;
+    if (!cleaned) { revealWithoutSpeech(); return; }
     if (!parts || !parts.length) parts = splitSentences(cleaned);
+    var partMap = (logic.assignPanelsToParts && panels.length) ? logic.assignPanelsToParts(parts, panels) : {};
     speakGen += 1;
     var gen = speakGen;
     speakQueue = [];
+    clearPanelTimers();
     stopTtsAudio();
     try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (err) {}
     speakPending = true;
-    if (parts && parts.length > 1) speakSequence(parts, gen, 0);
-    else speakEleven(cleaned, gen);
+    if (parts && parts.length > 1) speakSequence(parts, gen, 0, partMap);
+    else speakEleven(cleaned, gen, null, { spread: panels });
   }
 
   function speakWelcome() {
@@ -1677,9 +1984,16 @@
   }
   function applyReply(raw) {
     var parsed = parseActions(raw);
-    parsed.cards.forEach(function (id) { showInfoCard(id); });
+    var planned = (logic.panelsForReply)
+      ? logic.panelsForReply(parsed.clean, lineOfWork, painPoint)
+      : { clean: parsed.clean, panels: [] };
+    pendingPanels = planned.panels || [];
+    parsed.cards.forEach(function (id) {
+      if (pendingPanels.length && (id === "what" || id === "how")) return;
+      showInfoCard(id);
+    });
     if (parsed.form) applyForm(parsed.form);
-    return parsed.clean || raw;
+    return planned.clean || parsed.clean || raw;
   }
 
   function clipText(s, n) {
@@ -1743,7 +2057,7 @@
         harvest(reply);
         maybeCardsFromText(msg + " " + reply);
         maybeOfferForm(false);
-        speak(reply);
+        speak(reply, { panels: pendingPanels });
         resumeListening();
       })
       .catch(function () {

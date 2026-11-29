@@ -113,6 +113,91 @@ check("preview and mini hints have no em dashes and mention the full scope", fun
   });
 });
 
+
+check("panel catalog covers capabilities and packages", function () {
+  var needed = ["social","marketing","content","community","calendar","texts","calls","website","receivables","finance","research","emails","spreadsheets","ops","basics","coo","ceo"];
+  needed.forEach(function (id) {
+    assert.ok(logic.PANEL_TOPICS[id], "missing panel " + id);
+    var v = logic.buildPanelView(id, "coaching", "keeping up with posting and follow-up");
+    assert.ok(v && v.title);
+    assert.ok(v.handles.length >= 3 && v.handles.length <= 4);
+    assert.ok(v.kicker);
+    assert.ok(v.noLonger.indexOf("keeping up with posting and follow-up") !== -1 || id === "basics" || id === "coo" || id === "ceo" || v.noLonger.length > 10);
+    assert.ok(v.stillGet.length > 10);
+    assert.ok((v.title + v.kicker + v.handles.join(" ") + v.noLonger + v.stillGet + (v.note || "")).indexOf("\u2014") === -1);
+  });
+  assert.strictEqual(logic.PANEL_KICKER, "Your SuperWho team handles this, so you don't have to");
+  var social = logic.buildPanelView("social", "coaching", "keeping up with posting");
+  assert.strictEqual(social.kicker, logic.PANEL_KICKER);
+  assert.ok(social.noLonger.indexOf("keeping up with posting") !== -1);
+  assert.ok(social.stillGet.indexOf("coaching") !== -1);
+  var coo = logic.buildPanelView("coo");
+  assert.ok(/\$10k to \$20k/.test(coo.note));
+  assert.ok(/10x/.test(coo.stillGet));
+  var ceo = logic.buildPanelView("ceo");
+  assert.ok(/multiple/i.test(ceo.title));
+  assert.ok(/oversee/.test(ceo.handles.join(" ")));
+});
+
+check("panel tags are stripped and drive the panel list", function () {
+  var raw = "For social media, my team will handle the posts. [[panel:social]] And if you want 10x, the COO package is the better fit. [[panel:coo]]";
+  var out = logic.panelsForReply(raw, "insurance", "I lose leads");
+  assert.deepStrictEqual(out.ids, ["social", "coo"]);
+  assert.ok(out.clean.indexOf("[[panel:") === -1);
+  assert.ok(out.clean.indexOf("social media") !== -1);
+  assert.strictEqual(out.panels[0].id, "social");
+  assert.ok(out.panels[0].noLonger.indexOf("I lose leads") !== -1);
+});
+
+check("keyword detection finds topics in order and keeps package panels", function () {
+  var text = "We start with a smart page as a foot in the door. Then social media posting, the calendar, and finance analytics. For serious owners, the COO package or the CEO multiple-teams package is the best fit.";
+  var ids = logic.detectPanelTopics(text);
+  assert.ok(ids.indexOf("basics") !== -1);
+  assert.ok(ids.indexOf("social") !== -1);
+  assert.ok(ids.indexOf("calendar") !== -1);
+  assert.ok(ids.indexOf("finance") !== -1);
+  assert.ok(ids.indexOf("coo") !== -1);
+  assert.ok(ids.indexOf("ceo") !== -1);
+  assert.ok(ids.indexOf("basics") < ids.indexOf("social"));
+  assert.ok(ids.indexOf("social") < ids.indexOf("coo"));
+  var limited = logic.limitPanelIds(ids.concat(["texts","calls","website","emails","research"]));
+  var caps = limited.filter(function (id) { return id !== "basics" && id !== "coo" && id !== "ceo"; });
+  assert.ok(caps.length <= 4);
+  assert.ok(limited.indexOf("coo") !== -1);
+  assert.ok(limited.indexOf("ceo") !== -1);
+});
+
+check("panels are timed to the sentence that mentions them", function () {
+  var parts = [
+    "A SuperWho page is just the foot in the door.",
+    "For social media, the team can plan and publish so you don't have to.",
+    "And for serious owners, the COO package puts a full team on the Hows."
+  ];
+  var planned = logic.panelsForReply(parts.join(" "), "", "");
+  var map = logic.assignPanelsToParts(parts, planned.panels);
+  var ids0 = (map[0] || []).map(function (p) { return p.id; });
+  var ids1 = (map[1] || []).map(function (p) { return p.id; });
+  var ids2 = (map[2] || []).map(function (p) { return p.id; });
+  assert.ok(ids0.indexOf("basics") !== -1);
+  assert.ok(ids1.indexOf("social") !== -1);
+  assert.ok(ids2.indexOf("coo") !== -1);
+});
+
+check("demo and hints include the package transition and panel tags, with no prices or em dashes", function () {
+  var p = logic.demoPrompt("real estate", "I lose leads", "I'd have evenings back");
+  ["COO package", "CEO multiple-teams", "$10k to $20k", "10x", "[[panel:coo]]", "Get your Who", "foot in the door"].forEach(function (s) {
+    assert.ok(p.indexOf(s) !== -1, "demo missing " + s);
+  });
+  assert.ok(!/\$9|\$10,000 a month|100,000 dollars a year/.test(p));
+  assert.ok(p.indexOf("\u2014") === -1);
+  [logic.PREVIEW_HINT, logic.MINI_HINT].forEach(function (s) {
+    assert.ok(/COO package/.test(s));
+    assert.ok(/\$10k to \$20k/.test(s));
+    assert.ok(/\[\[panel:/.test(s));
+    assert.ok(s.indexOf("\u2014") === -1);
+  });
+});
+
 if (fails) {
   console.error("\n" + fails + " failed");
   process.exit(1);
