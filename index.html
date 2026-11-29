@@ -859,7 +859,7 @@
           <path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/>
         </svg>
       </button>
-      <input id="sw-chat-input" maxlength="1000" placeholder="Ask about Smart Pages..." autocomplete="off">
+      <input id="sw-chat-input" maxlength="1000" placeholder="Type a message..." autocomplete="off">
       <button id="sw-chat-send" type="submit">Send</button>
     </form>
   </div>
@@ -1062,6 +1062,7 @@
     syncFab();
   })();
   </script>
+<script src="sw-chat-logic.js"></script>
 <script>
 (function () {
   var API = "https://superwho-chat.fly.dev/api/chat"; // later: https://chat.superwho.io/api/chat
@@ -1070,19 +1071,17 @@
   var VOICE_KEY = "sw_chat_voice";
   var VOICE_ARM_KEY = "sw_voice_ab";
   var VOICE_ARMS = ["jessica", "eric"]; // 50/50 test arms; fallback voice is server-only
-  var WELCOME_PARTS = [
+  var logic = window.SuperWhoChatLogic || {};
+  var WELCOME_PARTS = logic.WELCOME_PARTS || [
     "Hey, welcome to SuperWho.",
     "Go ahead, put me to the test.",
     "I've just got a couple of questions I wanna ask you, and then I'll show you what's possible.",
-    "So, what's the toughest part of your work right now?"
+    "So, what line of work are you in?"
   ];
-  var WELCOME = WELCOME_PARTS.join(" ");
-  var FOLLOWUP_ASK_PARTS = [
-    "Alright.",
-    "And if that got fixed, what would change for you?"
-  ];
-  var FOLLOWUP_ASK = FOLLOWUP_ASK_PARTS.join(" ");
+  var WELCOME = logic.WELCOME || WELCOME_PARTS.join(" ");
+  var END_SILENCE_MS = logic.END_SILENCE_MS || 2300;
   var talkStage = 0;
+  var lineOfWork = "";
   var painPoint = "";
   var ifFixed = "";
   var liveActive = false;
@@ -1156,6 +1155,9 @@
   var rec = null;
   var listening = false;
   var recOpen = false;
+  var recRestarting = false;
+  var silenceTimer = null;
+  var utter = (logic.createUtteranceBuffer ? logic.createUtteranceBuffer() : { finals: [], interim: "" });
 
   try { voiceOn = localStorage.getItem(VOICE_KEY) === "1"; } catch (err) {}
 
@@ -1497,12 +1499,14 @@
   function stopListening(opts) {
     // silent: do not auto-send when recognition ends (submit or panel close)
     if (opts && opts.silent) recOpen = false;
+    if (silenceTimer) { clearTimeout(silenceTimer); silenceTimer = null; }
     resetMicUi();
     try { if (rec) rec.stop(); } catch (err) {}
   }
 
 
-  var PREVIEW_HINT = "Talk like a warm, caring person who is genuinely trying to help: confident, interested, unhurried. Use contractions and short sentences. Light fillers like So or Honestly only sparingly. Never sound like a computer or an AI. Never say \"virtual assistant\". No promised results or endorsements. No em dashes. One question at a time. SuperWho is a mission and a new way to live and work, not a tool or product. After you hear the toughest part of their work and what would change if that got fixed, give a short tailored demonstration of what a SuperWho could take off their plate. Then go deeper on that pain point and the life they want (time, focus, family, calling). Connect Who Not How, 10x vs 2x, the Gap and the Gain, or Future Self if it fits. Jim built SuperWho to be that Who. FireSnatchers, from Jude 23, stands beside people doing kingdom work so it can grow. Facts only: Jim met Dr. Hardy in a private VIP session through Myron Golden's VIP program; Fiverr 628/512; Airbnb hosting and coaching. Tags: [[card:whos]] [[card:tenx]] [[card:mission]]. When you have name, business, need, and email or phone, add [[form|name=|business=|need=|email=|phone=|weeds=Lead gen]]. Do not say you already submitted it. Visitor: ";
+  var MINI_HINT = logic.MINI_HINT || "Rules: talk like a warm, caring person, not a computer or AI; contractions; short sentences; one question at a time; never say \"virtual assistant\"; no promised results or endorsements; no em dashes; ask line of work first, then the toughest part, then what would change if it got fixed; after that, demo a full SuperWho dashboard and team (not only a page) tailored to their work and pain; savings can be tens or hundreds of thousands without giving prices or telling them to fire their team; they oversee a team of SuperWhos; end with one question and Get your Who; SuperWho is a mission and a way of life, not a tool or product; tags [[card:whos]] [[card:tenx]] [[card:mission]] or [[form|name=|business=|need=|email=|phone=|weeds=Lead gen]] when ready. Visitor: ";
+  var PREVIEW_HINT = logic.PREVIEW_HINT || MINI_HINT;
   var protocolSent = false;
   var formOffered = false;
   var slots = { name: "", email: "", phone: "", business: "", need: "", weeds: "" };
@@ -1679,12 +1683,25 @@
   }
 
   function clipText(s, n) {
+    if (logic.clipText) return logic.clipText(s, n);
     s = String(s || "").replace(/\s+/g, " ").trim();
     if (s.length <= n) return s;
     return s.slice(0, n).replace(/\s+\S*$/, "") + "...";
   }
-  function demoPrompt(pain, change) {
-    return "You already asked the two opening questions. The visitor said the toughest part of their work is: \"" + clipText(pain, 220) + "\". If that got fixed, they said: \"" + clipText(change, 220) + "\". Give a short, warm, tailored demonstration of what a SuperWho could take off their plate, based on that. Talk like a helpful person, not a computer. Contractions, short sentences, one idea at a time. No em dashes. Do not ask a new question until the demo is done, then at most one soft question. Never say virtual assistant. Visitor: " + clipText(change, 180);
+  function workReflectionPrompt(work) {
+    if (logic.workReflectionPrompt) return logic.workReflectionPrompt(work);
+    return "You just asked what line of work they are in. They said: \"" + clipText(work, 220) + "\". Give a short, genuine reflection that shows you heard them. Then ask exactly: What's the toughest part of your work right now? One question only. Do not start a demo yet. Visitor: " + clipText(work, 180);
+  }
+  function painAckPrompt(work, pain) {
+    if (logic.painAckPrompt) return logic.painAckPrompt(work, pain);
+    return "The visitor's line of work is: \"" + clipText(work, 180) + "\". They said the toughest part is: \"" + clipText(pain, 220) + "\". Give a brief, warm acknowledgement that reflects what they actually said. Then ask exactly: And if that got fixed, what would change for you? One question only. Do not start a demo yet. Visitor: " + clipText(pain, 180);
+  }
+  function demoPrompt(work, pain, change) {
+    if (logic.demoPrompt) return logic.demoPrompt(work, pain, change);
+    return "Their line of work is: \"" + clipText(work, 180) + "\". The toughest part is: \"" + clipText(pain, 220) + "\". If that got fixed, they said: \"" + clipText(change, 220) + "\". The SuperWho page is only the foot in the door. Demo a full SuperWho dashboard and team, tailored to their work and pain. End with one question and Get your Who. Never promise specific results. No em dashes. Visitor: " + clipText(change, 180);
+  }
+  function resumeListening() {
+    if (liveActive) whenSpeakIdle(function () { tryStartMic(); });
   }
   function sendMessage(msg) {
     msg = (msg || "").trim();
@@ -1693,25 +1710,27 @@
     busy = true; syncOrb(); input.value = ""; add(msg, "me");
     harvest(msg);
     maybeCardsFromText(msg);
-    if (talkStage === 1) {
-      painPoint = msg;
-      if (!slots.need) slots.need = clipText(msg, 400);
-      talkStage = 2;
-      add(FOLLOWUP_ASK, "bot");
-      speak(FOLLOWUP_ASK, { parts: FOLLOWUP_ASK_PARTS });
-      busy = false; syncOrb();
-      if (liveActive) whenSpeakIdle(function () { tryStartMic(); });
-      return;
-    }
     var pending = add("…", "bot");
     var outbound = msg;
-    if (talkStage === 2) {
-      ifFixed = msg;
+    if (talkStage === 1) {
+      lineOfWork = msg;
+      if (!slots.business) slots.business = clipText(msg, 80);
+      talkStage = 2;
+      outbound = workReflectionPrompt(lineOfWork);
+      protocolSent = true;
+    } else if (talkStage === 2) {
+      painPoint = msg;
+      if (!slots.need) slots.need = clipText(msg, 400);
       talkStage = 3;
-      outbound = demoPrompt(painPoint, ifFixed);
+      outbound = painAckPrompt(lineOfWork, painPoint);
+      protocolSent = true;
+    } else if (talkStage === 3) {
+      ifFixed = msg;
+      talkStage = 4;
+      outbound = demoPrompt(lineOfWork, painPoint, ifFixed);
       protocolSent = true;
     } else if (!protocolSent) {
-      var mini = "Rules: talk like a warm, caring person, not a computer or AI; contractions; short sentences; one question at a time; never say \"virtual assistant\"; no promised results or endorsements; no em dashes; after the toughest part of their work and what would change if it got fixed, give a short tailored demo of what a SuperWho could take off their plate; SuperWho is a mission and a way of life, not a tool or product; tags [[card:whos]] [[card:tenx]] [[card:mission]] or [[form|name=|business=|need=|email=|phone=|weeds=Lead gen]] when ready. Visitor: ";
+      var mini = MINI_HINT;
       var prefix = (PREVIEW_HINT.length + msg.length) <= 1000 ? PREVIEW_HINT : mini;
       if ((prefix.length + msg.length) <= 1000) outbound = prefix + msg;
       protocolSent = true;
@@ -1725,11 +1744,13 @@
         maybeCardsFromText(msg + " " + reply);
         maybeOfferForm(false);
         speak(reply);
+        resumeListening();
       })
       .catch(function () {
         var reply = "Sorry, I couldn't connect. Please try again later.";
         setMsg(pending, reply);
         speak(reply);
+        resumeListening();
       })
       .then(function () { busy = false; syncOrb(); });
   }
@@ -1742,27 +1763,110 @@
   } else {
     try { rec = new SR(); } catch (err) { rec = null; }
     if (!rec) { micBtn.hidden = true; } else {
-    rec.continuous = false;
+    rec.continuous = true;
     rec.interimResults = true;
     rec.lang = "en-US";
+    rec.maxAlternatives = 1;
+    function clearSilenceTimer() {
+      if (silenceTimer) { clearTimeout(silenceTimer); silenceTimer = null; }
+    }
+    function resetUtterance() {
+      utter = logic.createUtteranceBuffer ? logic.createUtteranceBuffer() : { finals: [], interim: "" };
+      clearSilenceTimer();
+    }
+    function showUtterance() {
+      var display = logic.getDisplayText ? logic.getDisplayText(utter) : ((utter.finals || []).join(" ") + " " + (utter.interim || "")).replace(/\s+/g, " ").trim();
+      input.value = display.slice(0, 1000);
+    }
+    function finishUtterance(opts) {
+      opts = opts || {};
+      var elapsed = END_SILENCE_MS;
+      var should = logic.shouldSendUtterance
+        ? logic.shouldSendUtterance(utter, elapsed, { userStopped: !!opts.userStopped, listeningEnded: !!opts.listeningEnded })
+        : !!(logic.getCommittedText ? logic.getCommittedText(utter) : (utter.finals || []).join(" ").trim());
+      var msg = "";
+      if (should) {
+        msg = logic.textToSend ? logic.textToSend(utter, { userStopped: !!opts.userStopped }) : (logic.getCommittedText ? logic.getCommittedText(utter) : "");
+      }
+      recOpen = false;
+      clearSilenceTimer();
+      resetMicUi();
+      try { if (rec) rec.stop(); } catch (err) {}
+      resetUtterance();
+      if (msg) sendMessage(msg);
+    }
+    function armSilenceTimer() {
+      clearSilenceTimer();
+      silenceTimer = setTimeout(function () {
+        silenceTimer = null;
+        if (!recOpen || busy || !isConversationOpen()) return;
+        var committed = logic.getCommittedText ? logic.getCommittedText(utter) : (utter.finals || []).join(" ").trim();
+        if (!committed || utter.interim) return;
+        finishUtterance({ reason: "silence" });
+      }, END_SILENCE_MS);
+    }
     rec.onresult = function (ev) {
-      var text = "";
-      for (var i = 0; i < ev.results.length; i++) text += ev.results[i][0].transcript;
-      input.value = text.slice(0, 1000);
+      if (!recOpen || busy) return;
+      if (isSpeakingNow()) return;
+      var results = [];
+      for (var i = 0; i < ev.results.length; i++) {
+        results.push({
+          transcript: ev.results[i][0] ? ev.results[i][0].transcript : "",
+          isFinal: !!ev.results[i].isFinal
+        });
+      }
+      if (logic.applyRecognitionResults) logic.applyRecognitionResults(utter, results);
+      else {
+        utter.finals = [];
+        utter.interim = "";
+        for (i = 0; i < results.length; i++) {
+          if (results[i].isFinal) utter.finals.push(results[i].transcript);
+          else utter.interim += results[i].transcript;
+        }
+      }
+      showUtterance();
+      clearSilenceTimer();
+      var committed = logic.getCommittedText ? logic.getCommittedText(utter) : (utter.finals || []).join(" ").trim();
+      // Only arm the end-of-speech pause after a committed (final) transcript,
+      // never after a partial/interim result, so a mid-thought pause does not send.
+      if (committed && !utter.interim) armSilenceTimer();
     };
     rec.onend = function () {
-      var shouldSend = recOpen && isConversationOpen();
-      recOpen = false;
+      if (recRestarting) return;
+      // Keep listening through mid-thought pauses. Do not send on a quick engine stop,
+      // and never send a partial transcript.
+      if (recOpen && isConversationOpen() && !busy) {
+        recRestarting = true;
+        setTimeout(function () {
+          recRestarting = false;
+          if (!recOpen || !isConversationOpen() || busy) return;
+          try {
+            rec.start();
+            listening = true;
+            micBtn.classList.add("is-listening");
+            micBtn.setAttribute("aria-pressed", "true");
+            micBtn.setAttribute("aria-label", "Stop listening");
+          } catch (err) {}
+        }, 80);
+        return;
+      }
       resetMicUi();
-      if (!shouldSend) return;
-      var msg = input.value.trim();
-      if (msg) sendMessage(msg);
     };
-    rec.onerror = function () { recOpen = false; resetMicUi(); };
+    rec.onerror = function (ev) {
+      var err = ev && ev.error;
+      if (err === "no-speech" || err === "aborted") return;
+      recOpen = false;
+      clearSilenceTimer();
+      resetMicUi();
+    };
     micBtn.onclick = function () {
       if (micBtn.hidden || busy) return;
-      if (listening || recOpen) { rec.stop(); return; } // onend will fill-and-send if there is text
+      if (listening || recOpen) {
+        finishUtterance({ userStopped: true });
+        return;
+      }
       setVoice(true); // using the mic turns on spoken replies for this conversation
+      resetUtterance();
       listening = true;
       recOpen = true;
       micBtn.classList.add("is-listening");
