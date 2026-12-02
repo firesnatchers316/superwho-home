@@ -1348,8 +1348,8 @@
       <h3 class="sw-eyebrow" style="margin-top:34px">Or let a whole team carry it</h3>
       <div class="sw-tiers">
         <article class="sw-tier"><p class="sw-tname">Who Team</p><div class="sw-amt">$1,500<small>/month</small></div><p class="sw-for">For the owner doing it all alone</p><ul><li>Grace Pro: callbacks, follow-up, reminders, late invoices</li><li>Social Growth: 20 posts and 4 videos a month</li><li>Your Smart Page, kept current</li><li>Monthly results report and one planning call</li></ul><p class="sw-outcome">Result: no lead goes unanswered and you are seen every week.</p><a class="btn secondary" href="#start" data-plan="A whole team">Choose</a></article>
-        <article class="sw-tier sw-feat"><p class="sw-tname">Growth Team</p><div class="sw-amt">$3,000<small>/month</small></div><p class="sw-for">For a business ready to grow on purpose</p><ul><li>Everything in Who Team</li><li>Social Premium in place of Growth</li><li>Community Growth for your Skool group</li><li>Ads Management (spend paid to Meta)</li><li>Weekly results report and two planning calls a month</li></ul><p class="sw-outcome">Result: leads come in, get answered, and get counted.</p><a class="btn" href="#start" data-plan="A whole team">Choose</a></article>
-        <article class="sw-tier"><p class="sw-tname">Executive Team</p><div class="sw-amt">$5,000<small>/month</small></div><p class="sw-for">For the leader who wants out of the weeds</p><ul><li>Everything in Growth Team</li><li>Community Leader in place of Growth</li><li>Ads for spend up to $10,000 a month</li><li>Weekly operations report: calendar, pipeline, money owed, content, community</li><li>A planning call every week and same-day replies on business days</li></ul><p class="sw-outcome">Result: you lead. Your team handles the Hows.</p><a class="btn secondary" href="#start" data-plan="A whole team">Choose</a></article>
+        <article class="sw-tier sw-feat"><p class="sw-tname">Growth Team</p><div class="sw-amt">$3,000<small>/month</small></div><p class="sw-for">For a business ready to grow on purpose</p><ul><li>Everything in Who Team</li><li>Social Premium in place of Social Growth</li><li>Community Growth for your Skool group</li><li>Ads Management (spend paid to Meta)</li><li>Weekly results report and two planning calls a month</li></ul><p class="sw-outcome">Result: leads come in, get answered, and get counted.</p><a class="btn" href="#start" data-plan="A whole team">Choose</a></article>
+        <article class="sw-tier"><p class="sw-tname">Executive Team</p><div class="sw-amt">$5,000<small>/month</small></div><p class="sw-for">For the leader who wants out of the weeds</p><ul><li>Everything in Growth Team</li><li>Community Leader in place of Community Growth</li><li>Ads for spend up to $10,000 a month</li><li>Weekly operations report: calendar, pipeline, money owed, content, community</li><li>A planning call every week and same-day replies on business days</li></ul><p class="sw-outcome">Result: you lead. Your team handles the Hows.</p><a class="btn secondary" href="#start" data-plan="A whole team">Choose</a></article>
       </div>
       <p class="sw-note">For comparison, the typical US executive assistant earns about $6,400 a month before benefits, and part-time fractional COO help usually starts around $3,000 a month. Your Who brings a whole team.</p>
     </div>
@@ -1448,14 +1448,14 @@
         <input type="text" id="business" name="business" autocomplete="organization" required maxlength="120">
       </div>
       <div class="field">
-        <label for="weeds">What's keeping you in the weeds? <span class="req">*</span></label>
+        <label for="weeds">Where you want to start <span class="req">*</span></label>
         <select id="weeds" name="weeds" required>
           <option value="">Choose one…</option>
-          <option value="Lead gen">Lead gen</option>
-          <option value="Revenue">Revenue</option>
-          <option value="Operations / back office">Operations / back office</option>
-          <option value="Social media">Social media</option>
-          <option value="Other">Other</option>
+          <option value="Free page">Free page</option>
+          <option value="Grace trial">Grace trial</option>
+          <option value="One result (social, community, Grace or ads)">One result (social, community, Grace or ads)</option>
+          <option value="A whole team">A whole team</option>
+          <option value="Not sure">Not sure</option>
         </select>
       </div>
       <div class="field">
@@ -2224,12 +2224,12 @@
   }
 
 
-  var MINI_HINT = logic.MINI_HINT || "Rules: talk like a warm, caring person, not a computer or AI; contractions; short sentences; one question at a time; never say \"virtual assistant\"; no promised results or endorsements; no em dashes; ask line of work first, then the toughest part, then what would change if it got fixed; after that, demo a full SuperWho dashboard and team (not only a page) tailored to their work and pain; savings can be tens or hundreds of thousands without giving prices or telling them to fire their team; they oversee a team of SuperWhos; end with one question and Get your Who; SuperWho is a mission and a way of life, not a tool or product; tags [[card:whos]] [[card:tenx]] [[card:mission]] or [[form|name=|business=|need=|email=|phone=|weeds=Lead gen]] when ready. Visitor: ";
+  var MINI_HINT = logic.MINI_HINT || "Rules: talk like a warm, caring person, not a computer or AI; contractions; short sentences; one question at a time; never say \"virtual assistant\"; no promised results or endorsements; no em dashes; ask line of work first, then the toughest part, then what would change if it got fixed; after that, demo a full SuperWho dashboard and team (not only a page) tailored to their work and pain; savings can be tens or hundreds of thousands without giving prices or telling them to fire their team; they oversee a team of SuperWhos; end with one question and Get your Who; SuperWho is a mission and a way of life, not a tool or product; tags [[card:whos]] [[card:tenx]] [[card:mission]] or [[form|name=|business=|need=|email=|phone=|weeds=Free page]] when ready. Visitor: ";
   var PREVIEW_HINT = logic.PREVIEW_HINT || MINI_HINT;
   var protocolSent = false;
   var formOffered = false;
   var slots = { name: "", email: "", phone: "", business: "", need: "", weeds: "" };
-  var WEEDS = ["Lead gen", "Revenue", "Operations / back office", "Social media", "Other"];
+  var WEEDS = ["Free page", "Grace trial", "One result (social, community, Grace or ads)", "A whole team", "Not sure"];
   var CARDS = {
     whos: {
       title: "Who Not How, lived out",
@@ -2324,10 +2324,11 @@
   }
   function guessWeeds(text) {
     var t = (text || "").toLowerCase();
-    if (/follow[- ]?up|lead|inquir|missed lead/.test(t)) return "Lead gen";
-    if (/revenue|sales|clos(e|ing)|income/.test(t)) return "Revenue";
-    if (/social|instagram|facebook|tiktok|content|posting/.test(t)) return "Social media";
-    if (/operat|back office|tools|juggl|admin|calendar|email/.test(t)) return "Operations / back office";
+    if (/free page|just a page|start free/.test(t)) return "Free page";
+    if (/grace trial|try grace|\btrial\b/.test(t)) return "Grace trial";
+    if (/whole team|executive team|growth team|who team|all of it/.test(t)) return "A whole team";
+    if (/social|instagram|facebook|community|skool|ads|grace|follow[- ]?up|missed lead|calendar/.test(t)) return "One result (social, community, Grace or ads)";
+    if (/not sure|don'?t know/.test(t)) return "Not sure";
     return "";
   }
   function harvest(text) {
