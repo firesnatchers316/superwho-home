@@ -1056,6 +1056,54 @@
       .sw-calc .sw-row { grid-template-columns: 1fr; }
       .sw-two, .sw-vs { grid-template-columns: 1fr; }
     }
+
+    /* Preview-only first-screen and tab fixes */
+    .hero-who-line {
+      font-size: 18px;
+      line-height: 1.4;
+      color: #F8F4EC;
+      margin: -6px 0 14px;
+      max-width: 28em;
+      font-weight: 600;
+    }
+    .live-demo-hint {
+      background: transparent;
+      border-radius: 0;
+      padding: 6px 8px;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: rgba(240, 192, 64, 0.7);
+      text-shadow: 0 1px 2px rgba(8, 17, 30, 0.85);
+    }
+    .sw-tabs {
+      flex-wrap: wrap;
+      overflow: visible;
+    }
+    @media (max-width: 768px) {
+      .hero-stage { padding-top: 0; }
+      .hero-inner {
+        padding-top: calc(36px + env(safe-area-inset-top, 0px));
+      }
+      .hero-who-line {
+        font-size: 15px;
+        margin: 0 0 10px;
+        max-width: none;
+        font-weight: 600;
+      }
+      .live-demo {
+        order: 2;
+        flex: 0 0 auto;
+        justify-content: flex-start;
+        padding-top: 10px;
+        min-height: 0;
+      }
+      .live-demo-visual {
+        display: none;
+      }
+      .hero-copy .btn { margin-top: 4px; }
+    }
   </style>
 </head>
 <body>
@@ -1074,6 +1122,7 @@
         </div>
         <p class="hero-eyebrow">Your work should be much easier. Now it is.</p>
         <h1>Exponentially more results. Exponentially less effort.</h1>
+        <p class="hero-who-line">A done-for-you team for your follow-ups, calendar and posts. Start with a free page.</p>
         <p class="hero-sub">Get out of the weeds, and back to the work you believe God is calling you to.</p>
         <a class="btn" href="#liveDemo" id="heroCta">Get your Who</a>
       </div>
@@ -1118,21 +1167,21 @@
     <div class="sw-wide">
       <p class="sw-eyebrow">Why this costs more than a $20 app</p>
       <h2 id="worthTitle">A $20 app can book an appointment. <span class="sw-accent">Your Who books the business.</span></h2>
-      <p class="sw-lede">Scheduling is not the point. What the booking is worth is the point. Stop asking how. Ask who.</p>
+      <p class="sw-lede">A booking matters because of what it's worth to you.</p>
       <div class="sw-two">
         <article class="sw-card">
           <span class="sw-label">True story, from our founder</span>
           <h3>The DMV, the text, and the apology</h3>
           <p>Jim was driving. He asked Grace, his SuperWho executive assistant, to book his DMV appointment. She booked it and texted the details to his wife while he was still on the road.</p>
           <p>Then he noticed the text used a pet name he never uses. He told Grace to make it right. She called his wife and apologized.</p>
-          <p>Cute. Now point that same assistant at your business.</p>
+          <p>Now picture that same care pointed at your customers.</p>
         </article>
         <article class="sw-card">
           <span class="sw-label">Example of the business version, not a client result</span>
           <h3>The lead you would have lost</h3>
           <p>A new customer calls while you are on a job. You miss it. Within minutes Grace texts them back, answers the question, and books a time on your calendar.</p>
           <p>You get one line: “Booked: estimate Thursday at 10 AM.” She reminds them the day before. If something goes sideways, she owns it and fixes it.</p>
-          <p>That is not a feature. That is a job you get paid for.</p>
+          <p>That's a paid job you would have lost.</p>
         </article>
       </div>
       <div class="sw-vs">
@@ -1222,7 +1271,7 @@
         <article class="sw-ncard"><p class="sw-who">Pastors and ministries</p><h3>The ministry never stops. Neither does the admin.</h3><p>Your Who handles event reminders, thank-yous, follow-up with new people and social posts, so you can shepherd.</p></article>
         <article class="sw-ncard"><p class="sw-who">Coaches and health practitioners</p><h3>You trained to help people, not chase inquiries.</h3><p>Your Who answers new inquiries, confirms bookings and keeps your content going, so your time goes to clients.</p></article>
         <article class="sw-ncard"><p class="sw-who">Service businesses</p><h3>Every missed call is a job someone else gets.</h3><p>Your Who answers, follows up on quotes and keeps the schedule straight, so you can stay on the job.</p></article>
-        <article class="sw-ncard"><p class="sw-who">Short-term rental hosts</p><h3>Two guests. One weekend.</h3><p>Your Who keeps calendars lined up, answers guest questions and helps you grow direct bookings.</p></article>
+        <article class="sw-ncard"><p class="sw-who">Short-term rental hosts</p><h3>Guest messages don't wait for Monday.</h3><p>Your Who keeps calendars lined up, answers guest questions and helps you grow direct bookings.</p></article>
         <article class="sw-ncard"><p class="sw-who">Nonprofits and mission organizations</p><h3>Big heart. Small team.</h3><p>Your Who handles supporter updates, volunteer follow-up and reports, so the mission gets your best hours.</p></article>
       </div>
     </div>
@@ -1230,16 +1279,16 @@
 
   <section class="sw-sec" id="proof" aria-labelledby="proofTitle">
     <div class="sw-wide">
-      <p class="sw-eyebrow">Real work, not promises</p>
+      <p class="sw-eyebrow">Work we can already show</p>
       <h2 id="proofTitle">What we have already built</h2>
       <p class="sw-lede">These are real projects. Client names and private details are left out. Results and reviews will show here when clients have them, and we will not make them up.</p>
       <div class="sw-ngrid">
         <article class="sw-ncard"><p class="sw-who">Community management</p><h3>Two Skool communities, built from scratch</h3><p>Group setup, classroom courses, cover art and a welcome flow for two professionals. We built them free, to prove we could.</p></article>
         <article class="sw-ncard"><p class="sw-who">Social media</p><h3>Our own ministry’s posting schedule</h3><p>FireSnatchers posts drafted in our voice, lined up in Metricool, and approved before they go out.</p></article>
         <article class="sw-ncard"><p class="sw-who">Live test bed</p><h3>A fractional COO running real work through his Who</h3><p>Real clients, real follow-ups, real calendar. This is where the reviews will come from first.</p></article>
-        <article class="sw-ncard"><p class="sw-who">Smart Pages</p><h3>Pages that talk back</h3><p>Built for a lawn care company, a short-term rental host, a pastor and a missions organization, each with a voice agent that answers visitors.</p></article>
-        <article class="sw-ncard"><p class="sw-who">Grace</p><h3>Calls and texts that sound like a person who cares</h3><p>Booking, reminders, follow-ups and, once, a phone apology. Grace is an AI executive assistant and says so on every call.</p></article>
-        <article class="sw-ncard"><p class="sw-who">Video</p><h3>Walkthrough videos for clients</h3><p>Narrated demos that show a business owner exactly how their system works before they spend a dollar.</p></article>
+        <article class="sw-ncard"><p class="sw-who">Smart Pages · In progress</p><h3>Pages that talk back</h3><p>In progress. Smart Pages for a lawn care company, a short-term rental host, a pastor and a missions organization. A talking page agent is planned; it is not on every page today.</p></article>
+        <article class="sw-ncard"><p class="sw-who">Grace</p><h3>Calls and texts that sound like a person who cares</h3><p>Booking, reminders, follow-ups and, once, a phone apology. Grace is an AI executive assistant. When she places a call, she tells people she is an AI assistant. Those outbound calls are recorded.</p></article>
+        <article class="sw-ncard"><p class="sw-who">Video · In progress</p><h3>Walkthrough videos for clients</h3><p>In progress. Narrated demos that will show a business owner how their system works before they spend a dollar.</p></article>
       </div>
     </div>
   </section>
@@ -1251,8 +1300,8 @@
       <p class="sw-lede">Get a taste first. Pick one result you want, or let a whole team carry it. Month to month. Secure checkout through Square. Ad spend is paid straight to the ad platform, never marked up.</p>
 
       <div class="sw-starter">
-        <article class="sw-tier"><p class="sw-tname">Start here</p><div class="sw-amt">Free</div><p class="sw-for">Your SuperWho Smart Page</p><ul><li>Your page on SuperWho.io, built for you</li><li>A voice agent that answers visitors and takes requests</li><li>A person reviews it before you see it</li></ul><p class="sw-outcome">One link that works while you work.</p><a class="btn" href="#start" data-plan="Free Smart Page">Get your Who</a></article>
-        <article class="sw-tier"><p class="sw-tname">Basic</p><div class="sw-amt">$9<small>/month</small></div><p class="sw-for">Keep your page working</p><ul><li>We keep your page current</li><li>An alert the moment someone sends a request</li><li>Add it any time, or not at all</li></ul><p class="sw-outcome">You never miss a request from your page.</p><a class="btn secondary" href="#start" data-plan="Free page + $9/month Basic">Choose Basic</a></article>
+        <article class="sw-tier"><p class="sw-tname">Start here</p><div class="sw-amt">Free</div><p class="sw-for">Your SuperWho Smart Page</p><ul><li>Your page on SuperWho.io, built for you</li><li>A request box so people can reach you</li><li>A person reviews it before you see it</li></ul><p class="sw-outcome">One link that works while you work.</p><a class="btn" href="#start" data-plan="Free page">Get your Who</a></article>
+        <article class="sw-tier"><p class="sw-tname">Basic</p><div class="sw-amt">$9<small>/month</small></div><p class="sw-for">Keep your page working</p><ul><li>We keep your page current</li><li>An alert the moment someone sends a request</li><li>Add it any time, or not at all</li></ul><p class="sw-outcome">You never miss a request from your page.</p><a class="btn secondary" href="#start" data-plan="Free page">Choose Basic</a></article>
         <article class="sw-tier"><p class="sw-tname">Try Grace <span class="sw-prop">PROPOSED</span></p><div class="sw-amt">$97<small>/month</small></div><p class="sw-for">First 14 days free</p><ul><li>Missed-call text back</li><li>Appointment booking and reminders</li><li>A short weekly note on what she handled</li></ul><p class="sw-outcome">Feel what it is like when nothing slips.</p><a class="btn secondary" href="#start" data-plan="Grace trial">Try Grace</a></article>
       </div>
 
@@ -1266,41 +1315,41 @@
 
       <div class="sw-panel" role="tabpanel" id="p-social" aria-labelledby="t-social">
         <div class="sw-tiers">
-          <article class="sw-tier"><p class="sw-tname">Social Essentials</p><div class="sw-amt">$497<small>/month</small></div><p class="sw-for">Show up every week</p><ul><li>12 posts a month on Facebook and Instagram</li><li>Written in your voice, with your photos or simple graphics</li><li>Scheduled in Metricool</li><li>You approve before anything posts</li><li>One-page monthly report</li></ul><p class="sw-outcome">Result: you stay in front of the people who refer and buy.</p><a class="btn secondary" href="#start" data-plan="Social Essentials $497">Choose</a></article>
-          <article class="sw-tier sw-feat"><p class="sw-tname">Social Growth</p><div class="sw-amt">$997<small>/month</small></div><p class="sw-for">Turn attention into inquiries</p><ul><li>20 posts and 4 short videos (Reels) a month</li><li>Up to 3 platforms</li><li>Replies to comments and messages on business days</li><li>Monthly plan built around your offers and calendar</li><li>Weekly report</li></ul><p class="sw-outcome">Result: more conversations that start from your posts.</p><a class="btn" href="#start" data-plan="Social Growth $997">Choose</a></article>
-          <article class="sw-tier"><p class="sw-tname">Social Premium</p><div class="sw-amt">$1,497<small>/month</small></div><p class="sw-for">Own your market’s feed</p><ul><li>30 posts and 8 short videos a month</li><li>Up to 4 platforms</li><li>Comment and message replies every day</li><li>Monthly strategy call</li><li>Ad-ready creative every month</li><li>Reports tied to inquiries, not likes</li></ul><p class="sw-outcome">Result: social becomes a lead source you can count.</p><a class="btn secondary" href="#start" data-plan="Social Premium $1,497">Choose</a></article>
+          <article class="sw-tier"><p class="sw-tname">Social Essentials</p><div class="sw-amt">$497<small>/month</small></div><p class="sw-for">Show up every week</p><ul><li>12 posts a month on Facebook and Instagram</li><li>Written in your voice, with your photos or simple graphics</li><li>Scheduled in Metricool</li><li>You approve before anything posts</li><li>One-page monthly report</li></ul><p class="sw-outcome">Result: you stay in front of the people who refer and buy.</p><a class="btn secondary" href="#start" data-plan="One result (social, community, Grace or ads)">Choose</a></article>
+          <article class="sw-tier sw-feat"><p class="sw-tname">Social Growth</p><div class="sw-amt">$997<small>/month</small></div><p class="sw-for">Turn attention into inquiries</p><ul><li>20 posts and 4 short videos (Reels) a month</li><li>Up to 3 platforms</li><li>Replies to comments and messages on business days</li><li>Monthly plan built around your offers and calendar</li><li>Weekly report</li></ul><p class="sw-outcome">Result: more conversations that start from your posts.</p><a class="btn" href="#start" data-plan="One result (social, community, Grace or ads)">Choose</a></article>
+          <article class="sw-tier"><p class="sw-tname">Social Premium</p><div class="sw-amt">$1,497<small>/month</small></div><p class="sw-for">Own your market’s feed</p><ul><li>30 posts and 8 short videos a month</li><li>Up to 4 platforms</li><li>Comment and message replies every day</li><li>Monthly strategy call</li><li>Ad-ready creative every month</li><li>Reports tied to inquiries, not likes</li></ul><p class="sw-outcome">Result: social becomes a lead source you can count.</p><a class="btn secondary" href="#start" data-plan="One result (social, community, Grace or ads)">Choose</a></article>
         </div>
       </div>
 
       <div class="sw-panel" role="tabpanel" id="p-community" aria-labelledby="t-community" hidden>
         <div class="sw-tiers">
-          <article class="sw-tier"><p class="sw-tname">Community Build</p><div class="sw-amt">$1,500<small> one time</small></div><p class="sw-for">Your Skool group, ready to open</p><ul><li>Group setup and branding</li><li>About page and Discovery copy</li><li>Classroom structure and your first course modules, from your material</li><li>Welcome post and onboarding flow</li><li>Launch announcement posts</li></ul><p class="sw-outcome">Result: a group people want to join, open in weeks, not months.</p><a class="btn secondary" href="#start" data-plan="Community Build $1,500">Choose</a></article>
-          <article class="sw-tier"><p class="sw-tname">Community Keep-Alive</p><div class="sw-amt">$497<small>/month</small></div><p class="sw-for">Never let it go quiet</p><ul><li>15 to 20 posts a month in your voice: prompts, wins, action steps</li><li>Replies and moderation on business days</li><li>Every new member welcomed</li><li>Monthly engagement snapshot</li></ul><p class="sw-outcome">Result: members log in and find something worth staying for.</p><a class="btn secondary" href="#start" data-plan="Community Keep-Alive $497">Choose</a></article>
-          <article class="sw-tier sw-feat"><p class="sw-tname">Community Growth</p><div class="sw-amt">$997<small>/month</small></div><p class="sw-for">Keep members longer</p><ul><li>Everything in Keep-Alive</li><li>Moderation 7 days a week</li><li>Personal check-ins with new and quiet members</li><li>Events and live-call calendar, with reminders</li><li>One challenge or campaign a month</li><li>Weekly report: who is active, who is drifting</li></ul><p class="sw-outcome">Result: fewer cancellations, more members who stay.</p><a class="btn" href="#start" data-plan="Community Growth $997">Choose</a></article>
-          <article class="sw-tier"><p class="sw-tname">Community Leader</p><div class="sw-amt">$1,997<small>/month</small></div><p class="sw-for">Run it like a business</p><ul><li>Everything in Growth</li><li>Monthly strategy call</li><li>One new course module or resource a month</li><li>Levels and rewards set up</li><li>Member win stories gathered, with permission, for your social</li><li>Launch or relaunch campaign support</li></ul><p class="sw-outcome">Result: a community that grows and sells your next offer.</p><a class="btn secondary" href="#start" data-plan="Community Leader $1,997">Choose</a></article>
+          <article class="sw-tier"><p class="sw-tname">Community Build</p><div class="sw-amt">$1,500<small> one time</small></div><p class="sw-for">Your Skool group, ready to open</p><ul><li>Group setup and branding</li><li>About page and Discovery copy</li><li>Classroom structure and your first course modules, from your material</li><li>Welcome post and onboarding flow</li><li>Launch announcement posts</li></ul><p class="sw-outcome">Result: a group people want to join, open in weeks, not months.</p><a class="btn secondary" href="#start" data-plan="One result (social, community, Grace or ads)">Choose</a></article>
+          <article class="sw-tier"><p class="sw-tname">Community Keep-Alive</p><div class="sw-amt">$497<small>/month</small></div><p class="sw-for">Never let it go quiet</p><ul><li>15 to 20 posts a month in your voice: prompts, wins, action steps</li><li>Replies and moderation on business days</li><li>Every new member welcomed</li><li>Monthly engagement snapshot</li></ul><p class="sw-outcome">Result: members log in and find something worth staying for.</p><a class="btn secondary" href="#start" data-plan="One result (social, community, Grace or ads)">Choose</a></article>
+          <article class="sw-tier sw-feat"><p class="sw-tname">Community Growth</p><div class="sw-amt">$997<small>/month</small></div><p class="sw-for">Keep members longer</p><ul><li>Everything in Keep-Alive</li><li>Moderation 7 days a week</li><li>Personal check-ins with new and quiet members</li><li>Events and live-call calendar, with reminders</li><li>One challenge or campaign a month</li><li>Weekly report: who is active, who is drifting</li></ul><p class="sw-outcome">Result: fewer cancellations, more members who stay.</p><a class="btn" href="#start" data-plan="One result (social, community, Grace or ads)">Choose</a></article>
+          <article class="sw-tier"><p class="sw-tname">Community Leader</p><div class="sw-amt">$1,997<small>/month</small></div><p class="sw-for">Run it like a business</p><ul><li>Everything in Growth</li><li>Monthly strategy call</li><li>One new course module or resource a month</li><li>Levels and rewards set up</li><li>Member win stories gathered, with permission, for your social</li><li>Launch or relaunch campaign support</li></ul><p class="sw-outcome">Result: a community that grows and sells your next offer.</p><a class="btn secondary" href="#start" data-plan="One result (social, community, Grace or ads)">Choose</a></article>
         </div>
       </div>
 
       <div class="sw-panel" role="tabpanel" id="p-grace" aria-labelledby="t-grace" hidden>
         <div class="sw-tiers">
-          <article class="sw-tier"><p class="sw-tname">Grace Essentials</p><div class="sw-amt">$297<small>/month</small></div><p class="sw-for">No lead left on voicemail</p><ul><li>Missed-call text back within minutes</li><li>Appointment booking on your calendar</li><li>Reminders and confirmations to you and your client</li><li>Weekly summary</li></ul><p class="sw-outcome">Result: more booked jobs from calls you already get.</p><a class="btn secondary" href="#start" data-plan="Grace Essentials $297">Choose</a></article>
-          <article class="sw-tier sw-feat"><p class="sw-tname">Grace Pro</p><div class="sw-amt">$597<small>/month</small></div><p class="sw-for">Follow-up that gets you paid</p><ul><li>Everything in Essentials</li><li>Follow-up on quotes until they decide</li><li>Kind reminders on late invoices, and a list of who has paid</li><li>Callbacks and confirmations by phone</li><li>Review requests after each job</li></ul><p class="sw-outcome">Result: fewer cold deals and faster cash.</p><a class="btn" href="#start" data-plan="Grace Pro $597">Choose</a></article>
-          <article class="sw-tier"><p class="sw-tname">How Grace works</p><div class="sw-amt" style="font-size:26px">Honest by design</div><ul><li>She signs texts Grace</li><li>On calls she says she is an AI assistant and the call is recorded</li><li>Two texts with no reply, and she stops</li><li>You decide what she says and when</li></ul><p class="sw-outcome">Real people on our team direct and check her work.</p></article>
+          <article class="sw-tier"><p class="sw-tname">Grace Essentials</p><div class="sw-amt">$297<small>/month</small></div><p class="sw-for">No lead left on voicemail</p><ul><li>Missed-call text back within minutes</li><li>Appointment booking on your calendar</li><li>Reminders and confirmations to you and your client</li><li>Weekly summary</li></ul><p class="sw-outcome">Result: more booked jobs from calls you already get.</p><a class="btn secondary" href="#start" data-plan="One result (social, community, Grace or ads)">Choose</a></article>
+          <article class="sw-tier sw-feat"><p class="sw-tname">Grace Pro</p><div class="sw-amt">$597<small>/month</small></div><p class="sw-for">Follow-up that gets you paid</p><ul><li>Everything in Essentials</li><li>Follow-up on quotes until they decide</li><li>Kind reminders on late invoices, and a list of who has paid</li><li>Callbacks and confirmations by phone</li><li>Review requests after each job</li></ul><p class="sw-outcome">Result: fewer cold deals and faster cash.</p><a class="btn" href="#start" data-plan="One result (social, community, Grace or ads)">Choose</a></article>
+          <article class="sw-tier"><p class="sw-tname">How Grace works</p><div class="sw-amt" style="font-size:26px">Honest by design</div><ul><li>She signs texts Grace</li><li>When she places a call, she tells people she is an AI assistant. Those outbound calls are recorded</li><li>After two texts with no reply, she stops texting from her number</li><li>You decide what she says and when</li></ul><p class="sw-outcome">Real people on our team direct and check her work.</p></article>
         </div>
       </div>
 
       <div class="sw-panel" role="tabpanel" id="p-ads" aria-labelledby="t-ads" hidden>
         <div class="sw-tiers">
-          <article class="sw-tier sw-feat"><p class="sw-tname">Ads Management</p><div class="sw-amt">$750<small>/month</small></div><p class="sw-for">Plus ad spend, paid straight to Meta. For spend up to $5,000 a month.</p><ul><li>Your starting numbers written down before any ad goes live</li><li>Tracking pixel and tracking links on every ad</li><li>3 to 6 ad creatives a month</li><li>Weekly check and adjust</li><li>Monthly report: cost per lead, and which ad brought it</li></ul><p class="sw-outcome">Result: you know what a customer costs you.</p><a class="btn" href="#start" data-plan="Ads Management $750">Choose</a></article>
+          <article class="sw-tier sw-feat"><p class="sw-tname">Ads Management</p><div class="sw-amt">$750<small>/month</small></div><p class="sw-for">Plus ad spend, paid straight to Meta. For spend up to $5,000 a month.</p><ul><li>Your starting numbers written down before any ad goes live</li><li>Tracking pixel and tracking links on every ad</li><li>3 to 6 ad creatives a month</li><li>Weekly check and adjust</li><li>Monthly report: cost per lead, and which ad brought it</li></ul><p class="sw-outcome">Result: you know what a customer costs you.</p><a class="btn" href="#start" data-plan="One result (social, community, Grace or ads)">Choose</a></article>
           <article class="sw-tier"><p class="sw-tname">Pairs well with</p><div class="sw-amt" style="font-size:26px">Grace Pro</div><ul><li>Ads bring the lead</li><li>Grace answers it in minutes and books it</li><li>The report shows what it turned into</li></ul><p class="sw-outcome">Paying for clicks nobody answers is the most expensive mistake in ads.</p></article>
         </div>
       </div>
 
       <h3 class="sw-eyebrow" style="margin-top:34px">Or let a whole team carry it</h3>
       <div class="sw-tiers">
-        <article class="sw-tier"><p class="sw-tname">Who Team</p><div class="sw-amt">$1,500<small>/month</small></div><p class="sw-for">For the owner doing it all alone</p><ul><li>Grace Pro: callbacks, follow-up, reminders, late invoices</li><li>Social Growth: 20 posts and 4 videos a month</li><li>Your Smart Page, kept current</li><li>Monthly results report and one planning call</li></ul><p class="sw-outcome">Result: no lead goes unanswered and you are seen every week.</p><a class="btn secondary" href="#start" data-plan="Who Team $1,500">Choose</a></article>
-        <article class="sw-tier sw-feat"><p class="sw-tname">Growth Team</p><div class="sw-amt">$3,000<small>/month</small></div><p class="sw-for">For a business ready to grow on purpose</p><ul><li>Everything in Who Team</li><li>Social Premium in place of Growth</li><li>Community Growth for your Skool group</li><li>Ads Management (spend paid to Meta)</li><li>Weekly results report and two planning calls a month</li></ul><p class="sw-outcome">Result: leads come in, get answered, and get counted.</p><a class="btn" href="#start" data-plan="Growth Team $3,000">Choose</a></article>
-        <article class="sw-tier"><p class="sw-tname">Executive Team</p><div class="sw-amt">$5,000<small>/month</small></div><p class="sw-for">For the leader who wants out of the weeds</p><ul><li>Everything in Growth Team</li><li>Community Leader in place of Growth</li><li>Ads for spend up to $10,000 a month</li><li>Weekly operations report: calendar, pipeline, money owed, content, community</li><li>A planning call every week and same-day replies on business days</li></ul><p class="sw-outcome">Result: you lead. Your team handles the Hows.</p><a class="btn secondary" href="#start" data-plan="Executive Team $5,000">Choose</a></article>
+        <article class="sw-tier"><p class="sw-tname">Who Team</p><div class="sw-amt">$1,500<small>/month</small></div><p class="sw-for">For the owner doing it all alone</p><ul><li>Grace Pro: callbacks, follow-up, reminders, late invoices</li><li>Social Growth: 20 posts and 4 videos a month</li><li>Your Smart Page, kept current</li><li>Monthly results report and one planning call</li></ul><p class="sw-outcome">Result: no lead goes unanswered and you are seen every week.</p><a class="btn secondary" href="#start" data-plan="A whole team">Choose</a></article>
+        <article class="sw-tier sw-feat"><p class="sw-tname">Growth Team</p><div class="sw-amt">$3,000<small>/month</small></div><p class="sw-for">For a business ready to grow on purpose</p><ul><li>Everything in Who Team</li><li>Social Premium in place of Growth</li><li>Community Growth for your Skool group</li><li>Ads Management (spend paid to Meta)</li><li>Weekly results report and two planning calls a month</li></ul><p class="sw-outcome">Result: leads come in, get answered, and get counted.</p><a class="btn" href="#start" data-plan="A whole team">Choose</a></article>
+        <article class="sw-tier"><p class="sw-tname">Executive Team</p><div class="sw-amt">$5,000<small>/month</small></div><p class="sw-for">For the leader who wants out of the weeds</p><ul><li>Everything in Growth Team</li><li>Community Leader in place of Growth</li><li>Ads for spend up to $10,000 a month</li><li>Weekly operations report: calendar, pipeline, money owed, content, community</li><li>A planning call every week and same-day replies on business days</li></ul><p class="sw-outcome">Result: you lead. Your team handles the Hows.</p><a class="btn secondary" href="#start" data-plan="A whole team">Choose</a></article>
       </div>
       <p class="sw-note">For comparison, the typical US executive assistant earns about $6,400 a month before benefits, and part-time fractional COO help usually starts around $3,000 a month. Your Who brings a whole team.</p>
     </div>
@@ -1312,8 +1361,8 @@
       <h2 id="wordsTitle">In their words</h2>
       <figure class="sw-quote">
         <blockquote>“The improvements on the site are looking really great. Thank you so much for just such amazing job in this.”</blockquote>
-        <figcaption><cite>Ministry leader, international missions</cite></figcaption>
-        <p class="sw-pending">PENDING: this person’s words about Grace go here once we have the exact quote and his OK. More reviews will come from clients as their results come in.</p>
+        <figcaption><cite>Ministry leader, international missions, about the website we built</cite></figcaption>
+        <p class="sw-pending">PENDING his OK on exact text. This quote is about the website, not about Grace. A Grace comment will go here only after we have his exact words and his OK.</p>
       </figure>
     </div>
   </section>
@@ -1342,15 +1391,11 @@
             </select></div>
           <div class="field"><label for="pvPlan">Where you want to start</label>
             <select id="pvPlan">
-              <option>Free Smart Page</option>
-              <option>Free page + $9/month Basic</option>
+              <option>Free page</option>
               <option>Grace trial</option>
-              <option>Social Essentials $497</option><option>Social Growth $997</option><option>Social Premium $1,497</option>
-              <option>Community Build $1,500</option><option>Community Keep-Alive $497</option><option>Community Growth $997</option><option>Community Leader $1,997</option>
-              <option>Grace Essentials $297</option><option>Grace Pro $597</option>
-              <option>Ads Management $750</option>
-              <option>Who Team $1,500</option><option>Growth Team $3,000</option><option>Executive Team $5,000</option>
-              <option>Not sure. Talk with me.</option>
+              <option>One result (social, community, Grace or ads)</option>
+              <option>A whole team</option>
+              <option>Not sure</option>
             </select></div>
           <div class="form-row"><button type="submit" class="btn" id="pvSubmit">Get your Who</button><span class="status-msg" id="pvStatus" role="status" aria-live="polite"></span></div>
           <p class="sw-note">No card to start. Paid plans use a secure Square checkout link we send after you have seen your page.</p>
@@ -1368,7 +1413,7 @@
     <div class="sw-wide" style="max-width:760px">
       <h2 id="faqTitle">Questions</h2>
       <details><summary>Why not just use a $20 AI app?</summary><p>Use one if it does the job. An app gives you a tool you still have to run. Your Who is a done-for-you team tied to a result: leads answered, follow-ups done, invoices paid, posts out, members kept.</p></details>
-      <details><summary>Is Grace a real person?</summary><p>Grace is an AI executive assistant. She says so on every call. Real people on our team set her up, direct her, and check her work.</p></details>
+      <details><summary>Is Grace a real person?</summary><p>Grace is an AI executive assistant. When she places a call, she tells people she is an AI assistant. Those outbound calls are recorded. Real people on our team set her up, direct her, and check her work.</p></details>
       <details><summary>Is there a contract?</summary><p>Month to month. Cancel before your next billing date.</p></details>
       <details><summary>How do I pay?</summary><p>A secure Square checkout link. Ad spend is paid straight to the ad platform, not to us.</p></details>
       <details><summary>Can I start with one thing and add more later?</summary><p>Yes. Most people start with the free page or one result, then add the rest when they see it working.</p></details>
