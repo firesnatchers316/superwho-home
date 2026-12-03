@@ -1519,6 +1519,177 @@
       .sw-demo-stage { max-width: 420px; margin-left: auto; margin-right: auto; }
     }
 
+
+    /* Light sections alternate with dark ones. High-contrast text for phones. */
+    .sw-sec-light {
+      background: #F3EEE4;
+      color: #1A140C;
+      border-top: 1px solid #D9D0C0;
+    }
+    .sw-sec-light h2,
+    .sw-sec-light h3,
+    .sw-sec-light .sw-vbody h3,
+    .sw-sec-light .sw-ncard h3,
+    .sw-sec-light .sw-card h3,
+    .sw-sec-light .sw-quote blockquote,
+    .sw-sec-light .sw-faq summary,
+    .sw-sec-light .sw-tier .sw-amt,
+    .sw-sec-light .sw-tier .sw-outcome,
+    .sw-sec-light .sw-res b,
+    .sw-sec-light .sw-vs h4,
+    .sw-sec-light .sw-endcta p:first-child {
+      color: #14110C;
+    }
+    .sw-sec-light h2 .sw-accent { color: #7A5600; }
+    .sw-sec-light .sw-lede,
+    .sw-sec-light .sw-vcap,
+    .sw-sec-light .sw-vbody p,
+    .sw-sec-light .sw-ncard p,
+    .sw-sec-light .sw-card p,
+    .sw-sec-light .sw-card li,
+    .sw-sec-light .sw-quote cite,
+    .sw-sec-light .sw-faq p,
+    .sw-sec-light .sw-tier .sw-for,
+    .sw-sec-light .sw-tier ul,
+    .sw-sec-light .sw-tier .sw-amt small,
+    .sw-sec-light .sw-res span,
+    .sw-sec-light .sw-vs p,
+    .sw-sec-light .sw-note,
+    .sw-sec-light .sw-endcta p {
+      color: #3A3328;
+    }
+    .sw-sec-light .sw-eyebrow,
+    .sw-sec-light .sw-ncard .sw-who,
+    .sw-sec-light .sw-tier .sw-tname,
+    .sw-sec-light .sw-res .sw-k,
+    .sw-sec-light .sw-label {
+      color: #7A5600;
+    }
+    .sw-sec-light .sw-label { border-color: #C4A04A; }
+    .sw-sec-light .sw-card,
+    .sw-sec-light .sw-ncard,
+    .sw-sec-light .sw-vcard,
+    .sw-sec-light .sw-tier,
+    .sw-sec-light .sw-res,
+    .sw-sec-light .sw-quote,
+    .sw-sec-light .sw-form {
+      background: #FFFBF4;
+      border-color: #D5CBB8;
+    }
+    .sw-sec-light .sw-tier.sw-feat {
+      border-color: #C4A04A;
+      box-shadow: 0 0 0 1px rgba(196, 160, 74, 0.45) inset;
+      background: #FFF8E8;
+    }
+    .sw-sec-light .sw-vs { border-color: #D5CBB8; }
+    .sw-sec-light .sw-vs > div:first-child { background: #EFE8DA; }
+    .sw-sec-light .sw-vs > div:last-child { background: #F6E8B8; }
+    .sw-sec-light .sw-tab {
+      background: #FFFBF4;
+      color: #14110C;
+      border-color: #C9BFAE;
+    }
+    .sw-sec-light .sw-tab[aria-selected="true"] {
+      background: var(--gold);
+      color: #1A1200;
+      border-color: var(--gold);
+    }
+    .sw-sec-light .sw-faq details { border-top-color: #D5CBB8; }
+    .sw-sec-light .sw-form label,
+    .sw-sec-light .field label { color: #14110C; }
+    .sw-sec-light .sw-form input,
+    .sw-sec-light .sw-form select,
+    .sw-sec-light .sw-form textarea,
+    .sw-sec-light .field input,
+    .sw-sec-light .field select,
+    .sw-sec-light .field textarea {
+      background: #FFFFFF;
+      color: #14110C;
+      border: 1px solid #C9BFAE;
+    }
+    /* Featured Who Team and calculator stay dark cards on a light band, for contrast. */
+    .sw-sec-light .sw-who-hero,
+    .sw-sec-light .sw-calc-hero {
+      background: linear-gradient(180deg, #15243A 0%, #101B2C 100%);
+      border: 1px solid rgba(240, 192, 64, 0.35);
+      color: #F8F4EC;
+    }
+    .sw-sec-light .sw-who-hero h2,
+    .sw-sec-light .sw-who-hero h3,
+    .sw-sec-light .sw-calc-hero h3,
+    .sw-sec-light .sw-who-hero p,
+    .sw-sec-light .sw-who-hero li,
+    .sw-sec-light .sw-calc-hero p,
+    .sw-sec-light .sw-calc-hero label { color: inherit; }
+    .sw-sec-light .sw-who-hero .sw-who-for,
+    .sw-sec-light .sw-who-hero .sw-who-bits,
+    .sw-sec-light .sw-calc-hero .sw-calc-lede,
+    .sw-sec-light .sw-calc-hero .sw-fine,
+    .sw-sec-light .sw-calc-hero .sw-calc-note { color: #C9D3DF; }
+    .sw-demo-stage { background: #08111E; }
+    .below {
+      background: #08111E;
+      padding: 8px 0 28px;
+      border-top: 1px solid var(--line);
+    }
+    @media (max-width: 768px) {
+      .sw-sec-light { padding: 36px 0 16px; }
+      .sw-sec-light .sw-lede,
+      .sw-sec-light .sw-vcap,
+      .sw-sec-light .sw-ncard p,
+      .sw-sec-light .sw-card p { font-size: 16px; line-height: 1.55; color: #2F2A22; }
+      .sw-sec-light h2 { font-size: 28px; color: #14110C; }
+    }
+
+    /* Assistant-first loss calculator (mobile first) */
+    .sw-calc-hero { max-width: 760px; margin: 0 auto; }
+    .sw-calc-hero h2 { font-family: var(--serif); font-size: 30px; line-height: 1.15; margin: 0 0 12px; color: #F8F4EC; }
+    .sw-calc-hero .sw-calc-lede { color: #C9D3DF; font-size: 16px; line-height: 1.5; margin: 0 0 10px; max-width: 40em; }
+    .sw-field { margin: 0 0 14px; }
+    .sw-field label, .sw-msg-calc label { display: block; font-size: 15px; font-weight: 600; color: #F8F4EC; margin: 0 0 6px; }
+    .sw-opt { font-weight: 500; color: #C9D3DF; }
+    .sw-field input, .sw-field select, .sw-msg-calc input, .sw-msg-calc select {
+      width: 100%; border-radius: 12px; border: 1px solid var(--line-strong);
+      background: rgba(8,17,30,0.7); color: #F8F4EC; font: 16px var(--sans);
+      padding: 12px 12px; min-height: 48px;
+    }
+    .sw-field input[readonly], .sw-msg-calc input[readonly] { opacity: 0.9; }
+    .sw-msg-calc input:not([readonly]), .sw-field input:not([readonly]), .sw-field select { opacity: 1; }
+    .sw-rev-toggle { display: flex; gap: 8px; margin: 0 0 8px; }
+    .sw-rev-btn {
+      flex: 1; min-height: 44px; border-radius: 999px; border: 1px solid var(--line-strong);
+      background: rgba(255,255,255,0.06); color: #F8F4EC; font: 600 15px var(--sans); cursor: pointer;
+    }
+    .sw-rev-btn[aria-pressed="true"] { background: var(--gold); color: #1A1200; border-color: var(--gold); }
+    .sw-loss-cta-wrap { margin: 18px 0 12px; }
+    .sw-loss-cta-wrap .btn { width: 100%; min-height: 48px; }
+    .sw-assist { min-height: 32px; margin: 8px 0 12px; }
+    .sw-assist-status {
+      margin: 0; color: var(--gold); font-size: 16px; line-height: 1.45; min-height: 1.45em;
+    }
+    .sw-assist-status::after { content: ""; }
+    .sw-assumptions { margin: 8px 0 16px; padding-top: 8px; border-top: 1px solid var(--line); }
+    .sw-row-est { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 12px 0; }
+    .sw-take { margin: 14px 0 8px; }
+    .sw-take-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 100%; min-height: 44px; padding: 10px 12px;
+      border: 0; background: none; color: #F6D25A; font: 600 16px var(--sans);
+      text-decoration: underline; cursor: pointer; text-align: center;
+    }
+    .sw-loss-head { font-family: var(--serif); font-size: 28px; line-height: 1.2; color: #F8F4EC; margin: 4px 0 8px; }
+    .sw-loss-head .sw-out { color: var(--gold); }
+    .sw-thanks-title { font-family: var(--serif); font-size: 26px; margin: 0 0 10px; color: #F8F4EC; }
+    .sw-sec-light .sw-thanks-title { color: #14110C; }
+    @media (min-width: 700px) {
+      .sw-row-est { grid-template-columns: 1fr 1fr; }
+      .sw-loss-cta-wrap .btn { width: auto; min-width: 260px; }
+      .sw-calc-hero h2 { font-size: 34px; }
+      .sw-loss-head { font-size: 32px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sw-assist-status { transition: none; }
+    }
   </style>
 </head>
 <body>
@@ -1537,7 +1708,7 @@
         </div>
         <p class="hero-eyebrow">Your work should be much easier. Now it is.</p>
         <h1><span class="hero-h1-a">Exponentially more results.</span><br>Exponentially less effort.</h1>
-        <p class="hero-who-line">A done-for-you team for owners who want out of the weeds.</p>
+        <p class="hero-who-line">A team that does the work for you, so you can get your time back.</p>
         <p class="hero-sub">Get out of the weeds, and back to the work you believe God is calling you to.</p>
         </div>
       <section class="live-demo" id="liveDemo" aria-label="Talk with a SuperWho">
@@ -1558,143 +1729,19 @@
       </section>
       <div class="hero-cta-wrap">
         <a class="btn" href="#start" id="heroCta" data-plan="Free page">Get your Who</a>
-        <p class="hero-start">Start with a free page. <a href="#who-team-offer">Who Team $1,500/mo</a></p>
+        <p class="hero-start">Start with a free page. <a href="#reply-value">See What You're Losing</a></p>
       </div>
 
     </div>
   </section>
 
   <div class="below">
-  <section class="sw-sec sw-offer" id="offer" aria-labelledby="offerTitle">
-    <div class="sw-wide">
-      <p class="sw-eyebrow">Start with a team, not a tool</p>
-      <h2 id="offerTitle">Your Who Team. One price. The Hows handled.</h2>
-      <div class="sw-offer-grid">
-        <article class="sw-who-hero" id="who-team-offer">
-          <p class="sw-who-kicker">Who Team</p>
-          <p class="sw-who-price">$1,500<span>/month</span></p>
-          <p class="sw-who-save">The parts add up to $2,100. You save $600.</p>
-          <p class="sw-who-for">For the owner doing it all alone</p>
-          <ul class="sw-who-bits">
-            <li><span class="sw-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v2a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h2a2 2 0 0 1 2 1.7c.1.9.3 1.7.6 2.5a2 2 0 0 1-.5 2.1L7.1 9.4a16 16 0 0 0 6 6l1.1-1.1a2 2 0 0 1 2.1-.5c.8.3 1.6.5 2.5.6A2 2 0 0 1 22 16.9z"/></svg></span><span><b>Grace Pro.</b> Callbacks, follow-up, reminders, late invoices.</span></li>
-            <li><span class="sw-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M8 6V4m8 2V4"/></svg></span><span><b>Social Growth.</b> 20 posts and 4 short videos (reels) a month, plus comment and message replies.</span></li>
-            <li><span class="sw-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span><b>Community upkeep (Keep-Alive).</b> 15 to 20 posts in your group, new members welcomed, comments and messages answered.</span></li>
-            <li><span class="sw-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 20V9"/></svg></span><span><b>Your Smart Page,</b> kept current.</span></li>
-            <li><span class="sw-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5"/></svg></span><span>Monthly results report and one planning call.</span></li>
-          </ul>
-          <p class="sw-who-result">No lead goes unanswered. Your group stays alive. You are seen every week.</p>
-          <a class="btn" href="#start" data-plan="A whole team">Get your Who</a>
-          <p class="sw-who-more">Need more? More posts, long-form video and Facebook ads management are available. Just ask.</p>
-        </article>
-
-        <article class="sw-calc-hero" id="reply-value">
-          <p class="sw-eyebrow">The cost of a missed message</p>
-          <h3>A missed sale. Or a lost client.</h3>
-          <p class="sw-calc-lede">Any message you miss could be a sale you miss, or a client you lose. Enter what a client is worth to you.</p>
-          <div class="sw-msg-calc" id="msgCalc">
-            <div class="sw-row">
-              <div><label for="mClient">Value of one client ($)</label><input id="mClient" type="text" inputmode="decimal" min="0" step="1" placeholder="Your number"></div>
-              <div><label for="mMissed">Missed messages or leads a month</label><input id="mMissed" type="text" inputmode="numeric" min="0" value="10"></div>
-              <div><label for="mShare">Share that would have bought (%, optional)</label><input id="mShare" type="text" inputmode="decimal" min="0" max="100" placeholder="Optional"></div>
-            </div>
-            <div class="sw-calc-stage">
-              <p class="sw-calc-kicker">Monthly opportunity cost</p>
-              <p class="sw-out is-empty" id="mOut">Your number</p>
-              <p class="sw-fine" id="mNeed">Enter your number. This is your math, not a promise or a sample result.</p>
-              <div id="mResult" hidden>
-                <p class="sw-fine" id="mAssume"></p>
-                <p class="sw-times" id="mTimes"></p>
-                <p class="sw-payoff" hidden>Save just 1 or 2 clients and SuperWho pays for itself.</p>
-                <p class="sw-fine" id="mOneTwo"></p>
-              </div>
-            </div>
-            <p class="sw-calc-note">You could pay a whole team to do this, or use a tool and still do the answering yourself. Grace texts your leads back in minutes, day or night, so no one slips through the cracks.</p>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-    <div class="below-inner">
-      <section class="block" id="what">
-        <h2>The mission</h2>
-        <p>SuperWho is a new way to live and work: get out of the weeds, and back to the work you believe God is calling you to. FireSnatchers stands beside people doing kingdom work, so that work can grow.</p>
-      </section>
-      <section class="block" id="how">
-        <h2>How you begin</h2>
-        <ol class="steps">
-          <li><b>1</b> <span>Tell us the life and work you are building.</span></li>
-          <li><b>2</b> <span>Talk with us, or tap Get your Who.</span></li>
-          <li><b>3</b> <span>We stand beside you, with a Who for the Hows.</span></li>
-        </ol>
-      </section>
-
-    </div>
-
   <!-- ===== PREVIEW ONLY: pricing + funnel sections (below the first screen) ===== -->
-
-  <!-- Featured offer: Who Team + missed-message calculator (visual, scannable) -->
-
-  <section class="sw-sec" id="worth" aria-labelledby="worthTitle">
-    <div class="sw-wide">
-      <p class="sw-eyebrow">Why this costs more than a $20 app</p>
-      <h2 id="worthTitle">A $20 app can book an appointment. <span class="sw-accent">Your Who books the business.</span></h2>
-      <p class="sw-lede">A booking matters because of what it's worth to you.</p>
-      <div class="sw-two">
-        <article class="sw-card">
-          <span class="sw-label">True story, from our founder</span>
-          <h3>The DMV, the text, and the apology</h3>
-          <p>Jim was driving. He asked Grace, his SuperWho executive assistant, to book his DMV appointment. She booked it and texted the details to his wife while he was still on the road.</p>
-          <p>Then he noticed the text used a pet name he never uses. He told Grace to make it right. She called his wife and apologized.</p>
-          <p>Now picture that same care pointed at your customers.</p>
-        </article>
-        <article class="sw-card">
-          <span class="sw-label">Example of the business version, not a client result</span>
-          <h3>The lead you would have lost</h3>
-          <p>A new customer calls while you are on a job. You miss it. Within minutes Grace texts them back, answers the question, and books a time on your calendar.</p>
-          <p>You get one line: “Booked: estimate Thursday at 10 AM.” She reminds them the day before. If something goes sideways, she owns it and fixes it.</p>
-          <p>That's a paid job you would have lost.</p>
-        </article>
-      </div>
-      <div class="sw-vs">
-        <div><h4>A $20 AI app</h4><p>A tool. You still do the remembering, the chasing, the posting and the cleanup.</p></div>
-        <div><h4>Your Who</h4><p>A done-for-you team. It takes the whole job, answers to you, and shows you what it got done.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sw-sec" id="results" aria-labelledby="resultsTitle">
-    <div class="sw-wide">
-      <p class="sw-eyebrow">What it does, and what it is worth</p>
-      <h2 id="resultsTitle">Every piece is tied to a result.</h2>
-      <p class="sw-lede">No vague promises. Here is what each part does, what it changes in your business, and how to put a dollar figure on it with your own numbers.</p>
-      <div class="sw-results">
-        <div class="sw-res"><div><span class="sw-k">What it does</span><b>Missed-call callbacks</b><span>Grace texts back missed callers within minutes and books them.</span></div><div><span class="sw-k">Result</span><span>More booked jobs from calls you already paid to get.</span></div><div><span class="sw-k">Worth it to you</span><span>Missed calls a month × share you win × average job.</span></div></div>
-        <div class="sw-res"><div><span class="sw-k">What it does</span><b>Client follow-up</b><span>Quotes, proposals and “let me think about it” get a kind follow-up until they decide.</span></div><div><span class="sw-k">Result</span><span>Fewer deals going cold.</span></div><div><span class="sw-k">Worth it to you</span><span>Open quotes × share you win back × average job.</span></div></div>
-        <div class="sw-res"><div><span class="sw-k">What it does</span><b>Getting paid</b><span>Polite reminders on late invoices, and a clear list of who has paid.</span></div><div><span class="sw-k">Result</span><span>Cash in the bank sooner, without awkward calls from you.</span></div><div><span class="sw-k">Worth it to you</span><span>Overdue dollars collected each month.</span></div></div>
-        <div class="sw-res"><div><span class="sw-k">What it does</span><b>Appointments and reminders</b><span>Bookings land on your calendar the moment they are made, with reminders before.</span></div><div><span class="sw-k">Result</span><span>Fewer no-shows and no double booking.</span></div><div><span class="sw-k">Worth it to you</span><span>No-shows avoided × value of one appointment.</span></div></div>
-        <div class="sw-res"><div><span class="sw-k">What it does</span><b>Social media management</b><span>Posts drafted in your words, scheduled, and shown to you before they go out. Comments and messages get answered too. A missed one can be a missed sale.</span></div><div><span class="sw-k">Result</span><span>You stay in front of the people who refer and buy, and inquiries don't sit unanswered.</span></div><div><span class="sw-k">Worth it to you</span><span>Inquiries from being seen every week, plus each missed message times what a sale is worth to you. Put your number there.</span></div></div>
-        <div class="sw-res"><div><span class="sw-k">What it does</span><b>Community management</b><span>Your Skool group built, welcomed, moderated and kept active, including replies to comments and messages. That takes time and skill, and it is part of what SuperWho does.</span></div><div><span class="sw-k">Result</span><span>Members stay longer, and a message that could have been a sale doesn't get missed.</span></div><div><span class="sw-k">Worth it to you</span><span>Members kept each month × membership price, plus what a missed sale is worth to you. Put your number there.</span></div></div>
-        <div class="sw-res"><div><span class="sw-k">What it does</span><b>Ads you can measure</b><span>Every ad gets tracking, and your starting numbers are written down before it goes live.</span></div><div><span class="sw-k">Result</span><span>You know what a lead costs and which ad brought it.</span></div><div><span class="sw-k">Worth it to you</span><span>Leads × close rate × average job, minus spend.</span></div></div>
-      </div>
-      <div class="sw-calc" id="calc">
-        <h3>Do the math with your numbers</h3>
-        <p class="sw-fine">Missed-call callbacks only. Change the numbers to match your business.</p>
-        <div class="sw-row">
-          <div><label for="cMissed">Missed calls a month</label><input id="cMissed" type="text" inputmode="numeric" min="0" value="10"></div>
-          <div><label for="cWin">Share you would win if called back fast (%)</label><input id="cWin" type="text" inputmode="numeric" min="0" max="100" value="20"></div>
-          <div><label for="cJob">Average job or client value ($)</label><input id="cJob" type="text" inputmode="numeric" min="0" value="500"></div>
-        </div>
-        <p class="sw-fine">Possible extra revenue a month</p>
-        <p class="sw-out" id="cOut">$1,000</p>
-        <p class="sw-fine">Starting numbers are placeholders for you to change. This is your math, not a promise or a client result.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="sw-sec" id="see-how" aria-labelledby="seeHowTitle">
+<section class="sw-sec sw-sec-light" id="see-how" aria-labelledby="seeHowTitle">
     <div class="sw-wide">
       <h2 id="seeHowTitle">See how it works</h2>
-      <p class="sw-lede">An example scenario: a landscaper estimate, from a yard visit to a yes. Characters and numbers are fictional. Your results will vary.</p>
+      <p class="sw-lede">Get more done. Grow your business. Get your time back.</p>
+      <p class="sw-lede">This is an example. A landscaper estimate, from a yard visit to a yes. The people and numbers are not real. Your results will vary.</p>
       <div class="sw-demo-stage">
         <video class="sw-demo sw-demo-desk" controls playsinline preload="metadata" poster="data:image/jpeg;base64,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" width="1280" height="720">
           <source src="landscaper-16x9-v8.mp4" type="video/mp4">
@@ -1703,8 +1750,8 @@
           <source src="landscaper-9x16-v8.mp4" type="video/mp4">
         </video>
       </div>
-      <p class="sw-vcap">Monday morning. Rick spots two problems at a customer’s house, Jack approves the estimate, and Grace, Jack’s AI assistant, walks the customer through it. About 3 minutes. In this example, yard to yes in 18 minutes, with about 2 minutes of Jack’s time.</p>
-      <p class="sw-lede">More short videos are on the way. Each one will be under a minute and show one thing your Who takes off your plate.</p>
+      <p class="sw-vcap">It is Monday morning. Rick finds two problems at a customer’s house. Jack says yes to the estimate. Grace, Jack’s AI assistant, walks the customer through it. The video is about 3 minutes. In this story, the job goes from the yard visit to a yes in 18 minutes. Jack spends about 2 minutes on it.</p>
+      <p class="sw-lede">More short videos are on the way. Each one will be under a minute. Each one will show one thing your Who takes off your plate.</p>
       <div class="sw-vgrid">
         <article class="sw-vcard">
           <div class="sw-vframe" role="img" aria-label="Placeholder for video: Meet your Who">
@@ -1712,7 +1759,7 @@
             <div class="sw-play" aria-hidden="true"></div>
             <span class="sw-vdur">0:55</span>
           </div>
-          <div class="sw-vbody"><h3>Meet your Who</h3><p>Tap to talk or type, and your Who answers, takes the details, and tells you right away.</p></div>
+          <div class="sw-vbody"><h3>Meet your Who</h3><p>Tap to talk or type. Your Who answers, takes the details, and tells you right away.</p></div>
         </article>
         <article class="sw-vcard">
           <div class="sw-vframe" role="img" aria-label="Placeholder for video: Grace follows up so you don’t have to">
@@ -1720,7 +1767,7 @@
             <div class="sw-play" aria-hidden="true"></div>
             <span class="sw-vdur">1:00</span>
           </div>
-          <div class="sw-vbody"><h3>Grace follows up so you don’t have to</h3><p>Texts, reminders and calls to your people, plus a kind nudge on late invoices.</p></div>
+          <div class="sw-vbody"><h3>Grace follows up so you don’t have to</h3><p>Texts, reminders, and calls to your people. Plus a kind nudge on late invoices.</p></div>
         </article>
         <article class="sw-vcard">
           <div class="sw-vframe" role="img" aria-label="Placeholder for video: Posts and calendar, handled">
@@ -1728,7 +1775,7 @@
             <div class="sw-play" aria-hidden="true"></div>
             <span class="sw-vdur">0:50</span>
           </div>
-          <div class="sw-vbody"><h3>Posts and calendar, handled</h3><p>Drafted posts lined up for your OK, and every appointment on your calendar the moment you mention it.</p></div>
+          <div class="sw-vbody"><h3>Posts and calendar, handled</h3><p>Draft posts wait for your OK. New appointments land on your calendar as soon as you mention them.</p></div>
         </article>
         <article class="sw-vcard">
           <div class="sw-vframe" role="img" aria-label="Placeholder for video: Your week in one short report">
@@ -1736,53 +1783,157 @@
             <div class="sw-play" aria-hidden="true"></div>
             <span class="sw-vdur">0:45</span>
           </div>
-          <div class="sw-vbody"><h3>Your week in one short report</h3><p>Who you talked to, what is scheduled, what is owed, and the one thing only you can decide.</p></div>
+          <div class="sw-vbody"><h3>Your week in one short report</h3><p>Who you talked to. What is scheduled. What is owed. And the one thing only you can decide.</p></div>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="sw-sec" id="who-for" aria-labelledby="whoForTitle">
+
+  <section class="sw-sec" id="offer" aria-labelledby="offerTitle">
     <div class="sw-wide">
-      <h2 id="whoForTitle">Who it’s for</h2>
-      <p class="sw-lede">People with real work, real people to serve, and not enough hours.</p>
-      <div class="sw-ngrid">
-        <article class="sw-ncard"><p class="sw-who">Business owners</p><h3>Busy enough to drown in it.</h3><p>Your Who takes the follow-ups, the late-invoice nudges, the calendar and the posting, so you can run the business.</p></article>
-        <article class="sw-ncard"><p class="sw-who">Pastors and ministries</p><h3>The ministry never stops. Neither does the admin.</h3><p>Your Who handles event reminders, thank-yous, follow-up with new people and social posts, so you can shepherd.</p></article>
-        <article class="sw-ncard"><p class="sw-who">Coaches and health practitioners</p><h3>You trained to help people, not chase inquiries.</h3><p>Your Who answers new inquiries, confirms bookings and keeps your content going, so your time goes to clients.</p></article>
-        <article class="sw-ncard"><p class="sw-who">Service businesses</p><h3>Every missed call is a job someone else gets.</h3><p>Your Who answers, follows up on quotes and keeps the schedule straight, so you can stay on the job.</p></article>
-        <article class="sw-ncard"><p class="sw-who">Short-term rental hosts</p><h3>Guest messages don't wait for Monday.</h3><p>Your Who keeps calendars lined up, answers guest questions and helps you grow direct bookings.</p></article>
-        <article class="sw-ncard"><p class="sw-who">Nonprofits and mission organizations</p><h3>Big heart. Small team.</h3><p>Your Who handles supporter updates, volunteer follow-up and reports, so the mission gets your best hours.</p></article>
-      </div>
+      <article class="sw-calc-hero" id="reply-value">
+        <h2 id="offerTitle">How Much Money Are You Leaving on the Table?</h2>
+        <p class="sw-calc-lede">Missed calls. Slow replies. Forgotten follow-ups. Lost sales. It all adds up.</p>
+        <p class="sw-calc-lede">Tell us a little about your business. Your Who will do the math for you. You can take control and change the estimates any time.</p>
+        <div class="sw-msg-calc" id="msgCalc">
+          <div class="sw-field">
+            <label for="mBiz">What business are you in?</label>
+            <select id="mBiz" autocomplete="off">
+              <option value="">Choose one</option>
+              <option value="landscaping">Landscaping</option>
+              <option value="cleaning">Cleaning</option>
+              <option value="str">Short-term rental host</option>
+              <option value="cohost">Co-host</option>
+              <option value="photo">Photographer or content creator</option>
+              <option value="coach">Coach</option>
+              <option value="home">Home services</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="sw-field">
+            <label for="mBizOther">Or type your business</label>
+            <input id="mBizOther" type="text" maxlength="80" placeholder="Type it here" autocomplete="off">
+          </div>
+          <div class="sw-field">
+            <label for="mSpecialty">Line of business or specialty <span class="sw-opt">(optional)</span></label>
+            <input id="mSpecialty" type="text" maxlength="80" placeholder="Lawn care, wedding photos, and so on" autocomplete="off">
+          </div>
+          <div class="sw-field">
+            <label for="mRevenue" id="mRevenueLabel">Your average monthly revenue</label>
+            <div class="sw-rev-toggle" role="group" aria-label="Revenue period">
+              <button type="button" class="sw-rev-btn" id="mRevMonth" aria-pressed="true">Monthly</button>
+              <button type="button" class="sw-rev-btn" id="mRevYear" aria-pressed="false">Yearly</button>
+            </div>
+            <input id="mRevenue" type="text" inputmode="decimal" min="0" placeholder="$10,000" autocomplete="off">
+            <p class="sw-fine" id="mRevHint" hidden>If you enter a yearly number, we divide it by 12 to get a monthly number.</p>
+          </div>
+          <div class="sw-field">
+            <label for="mClient">Your average sale price</label>
+            <input id="mClient" type="text" inputmode="decimal" min="0" step="1" placeholder="$500" autocomplete="off">
+          </div>
+          <p class="sw-loss-cta-wrap"><button type="button" class="btn" id="seeLoss">See What You're Losing</button></p>
+          <p class="sw-fine" id="mNeed">Choose your business, add your monthly revenue and your average sale price, then tap See What You're Losing.</p>
+          <div class="sw-assist" id="mAssist" hidden>
+            <p class="sw-assist-status" id="mAssistStatus" aria-live="polite"></p>
+          </div>
+          <div class="sw-assumptions" id="mAssumptions" hidden>
+            <p class="sw-fine">Your Who filled these in, in front of you. They are typical starting estimates, not a promise.</p>
+            <div class="sw-row sw-row-est">
+              <div><label for="mSales">Sales per month</label><input id="mSales" type="text" inputmode="decimal" readonly></div>
+              <div><label for="mMissedPct">Leads that may slip by (%)</label><input id="mMissedPct" type="text" inputmode="decimal" readonly></div>
+              <div><label for="mShare">Sales conversion rate (%)</label><input id="mShare" type="text" inputmode="decimal" readonly></div>
+              <div><label for="mMissed">Missed leads a month (estimate)</label><input id="mMissed" type="text" inputmode="decimal" readonly></div>
+            </div>
+            <p class="sw-fine" id="mAssumeNote"></p>
+            <p class="sw-take"><button type="button" class="sw-take-btn" id="mTakeControl">Want to adjust the numbers yourself? Take control</button></p>
+            <p class="sw-fine" id="mControlNote" hidden>You are in control. Change any estimate. The result will update as you type.</p>
+          </div>
+          <div id="mResult" hidden>
+            <p class="sw-calc-kicker">Money you may be leaving on the table</p>
+            <p class="sw-loss-head" id="mLossHead">You may be leaving <span class="sw-out" id="mOut"></span> a month on the table.</p>
+            <p class="sw-times" id="mYear"></p>
+            <p class="sw-times" id="mTimes"></p>
+            <p class="sw-payoff" hidden>Save just 1 or 2 sales, and SuperWho can pay for itself.</p>
+            <p class="sw-fine" id="mOneTwo"></p>
+            <p class="sw-fine">This is possible lost revenue, not a guarantee. Actual results depend on your business. This is your math, not a promise.</p>
+          </div>
+        </div>
+      </article>
     </div>
   </section>
 
-  <section class="sw-sec" id="proof" aria-labelledby="proofTitle">
+<section class="sw-sec sw-sec-light" id="worth" aria-labelledby="worthTitle">
     <div class="sw-wide">
-      <p class="sw-eyebrow">Work we can already show</p>
-      <h2 id="proofTitle">What we have already built</h2>
-      <p class="sw-lede">These are real projects. Client names and private details are left out. Results and reviews will show here when clients have them, and we will not make them up.</p>
-      <div class="sw-ngrid">
-        <article class="sw-ncard"><p class="sw-who">Community management</p><h3>Two Skool communities, built from scratch</h3><p>Group setup, classroom courses, cover art and a welcome flow for two professionals. We built them free, to prove we could.</p></article>
-        <article class="sw-ncard"><p class="sw-who">Social media</p><h3>Our own ministry’s posting schedule</h3><p>FireSnatchers posts drafted in our voice, scheduled and published to Facebook, Instagram and TikTok, and approved before they go out.</p></article>
-        <article class="sw-ncard"><p class="sw-who">Live test bed</p><h3>A fractional COO running real work through his Who</h3><p>Real clients, real follow-ups, real calendar. This is where the reviews will come from first.</p></article>
-        <article class="sw-ncard"><p class="sw-who">Smart Pages · In progress</p><h3>Pages that talk back</h3><p>In progress. Smart Pages for a lawn care company, a short-term rental host, a pastor and a missions organization. A talking page agent is planned; it is not on every page today.</p></article>
-        <article class="sw-ncard"><p class="sw-who">Grace</p><h3>Calls and texts that sound like a person who cares</h3><p>Booking, reminders, follow-ups and, once, a phone apology. Grace is an AI executive assistant. When she places a call, she tells people she is an AI assistant. Those outbound calls are recorded.</p></article>
-        <article class="sw-ncard"><p class="sw-who">Video</p><h3>Walkthrough videos for clients</h3><p>The first example, a landscaper estimate, is in See how it works above. More short walkthroughs are still being recorded.</p></article>
+      <p class="sw-eyebrow">How SuperWho can help you win that money back</p>
+      <h2 id="worthTitle">A $20 app can book a time. <span class="sw-accent">Your Who helps you win the work.</span></h2>
+      <p class="sw-lede">SuperWho helps you catch missed leads, reply faster, follow up, and close more sales. Here is how that works.</p>
+      <div class="sw-two">
+        <article class="sw-card">
+          <span class="sw-label">A true story from our founder</span>
+          <h3>The DMV, the text, and the apology</h3>
+          <p>Jim was driving. He asked Grace, his SuperWho AI assistant, to book his DMV appointment. She booked it. She texted the details to his wife while he was still on the road.</p>
+          <p>Then he saw the text used a pet name he never uses. He told Grace to make it right. She called his wife and said she was sorry.</p>
+          <p>Now picture that same care for your customers.</p>
+        </article>
+        <article class="sw-card">
+          <span class="sw-label">An example. This is not a client result.</span>
+          <h3>The lead you would have lost</h3>
+          <p>A new customer calls while you are on a job. You miss it. Within minutes, Grace texts them back. She answers the question. She books a time on your calendar.</p>
+          <p>You get one line: “Booked: estimate Thursday at 10 AM.” She reminds them the day before. If something goes wrong, she owns it and fixes it.</p>
+          <p>That's a paid job you would have lost.</p>
+        </article>
+      </div>
+      <div class="sw-vs">
+        <div><h4>A $20 AI app</h4><p>A tool. You still have to remember, follow up, post, and clean up.</p></div>
+        <div><h4>Your Who</h4><p>A team that does the work for you. It takes the whole job. It answers to you. It shows you what got done.</p></div>
       </div>
     </div>
   </section>
-
-  <section class="sw-sec" id="pricing" aria-labelledby="pricingTitle">
+<section class="sw-sec" id="results" aria-labelledby="resultsTitle">
     <div class="sw-wide">
-      <span class="sw-draft-note">PREVIEW DRAFT: every price below is a proposal waiting on approval</span>
+      <p class="sw-eyebrow">What it does, and what it is worth</p>
+      <h2 id="resultsTitle">Each part of SuperWho helps you win money back.</h2>
+      <p class="sw-lede">No vague promises. Here is what each part does, and how it can help you stop losing sales.</p>
+      <div class="sw-results">
+        <div class="sw-res"><div><span class="sw-k">What it does</span><b>Missed-call callbacks</b><span>Grace texts back missed callers within minutes and books a time.</span></div><div><span class="sw-k">Result</span><span>More booked jobs from calls you already paid to get.</span></div><div><span class="sw-k">Worth it to you</span><span>Missed calls a month × sales conversion rate × average sale price.</span></div></div>
+        <div class="sw-res"><div><span class="sw-k">What it does</span><b>Client follow-up</b><span>Quotes and “let me think about it” get a kind follow-up until they decide.</span></div><div><span class="sw-k">Result</span><span>Fewer deals going cold.</span></div><div><span class="sw-k">Worth it to you</span><span>Open quotes × sales conversion rate × average sale price.</span></div></div>
+        <div class="sw-res"><div><span class="sw-k">What it does</span><b>Getting paid</b><span>Kind reminders on late invoices, and a clear list of who has paid.</span></div><div><span class="sw-k">Result</span><span>Money in the bank sooner, without awkward calls from you.</span></div><div><span class="sw-k">Worth it to you</span><span>Late payments collected each month.</span></div></div>
+        <div class="sw-res"><div><span class="sw-k">What it does</span><b>Appointments and reminders</b><span>New bookings land on your calendar right away, with a reminder before the visit.</span></div><div><span class="sw-k">Result</span><span>Fewer no-shows. No double booking.</span></div><div><span class="sw-k">Worth it to you</span><span>No-shows avoided × your average sale price.</span></div></div>
+        <div class="sw-res"><div><span class="sw-k">What it does</span><b>Social media management</b><span>Posts are written in your words, set to go out, and shown to you first. Comments and messages get answers too. A missed one can be a missed sale.</span></div><div><span class="sw-k">Result</span><span>People who refer and buy keep seeing you. New questions do not sit unanswered.</span></div><div><span class="sw-k">Worth it to you</span><span>New questions from being seen every week, plus each missed message times your average sale price.</span></div></div>
+        <div class="sw-res"><div><span class="sw-k">What it does</span><b>Community management</b><span>Your Skool group is built, welcomed, watched, and kept active. Comments and messages get replies. That takes time and skill. It is part of what SuperWho does.</span></div><div><span class="sw-k">Result</span><span>Members stay longer. A message that could have been a sale does not get missed.</span></div><div><span class="sw-k">Worth it to you</span><span>Members kept each month × the membership price, plus your average sale price for a missed sale.</span></div></div>
+        <div class="sw-res"><div><span class="sw-k">What it does</span><b>Ads you can measure</b><span>Every ad is tracked. Your starting numbers are written down before it goes live.</span></div><div><span class="sw-k">Result</span><span>You know what you paid for a lead, and which ad brought it.</span></div><div><span class="sw-k">Worth it to you</span><span>Leads × sales conversion rate × average sale price, minus ad spend.</span></div></div>
+      </div>
+    </div>
+  </section>
+<section class="sw-sec sw-sec-light" id="pricing" aria-labelledby="pricingTitle">
+    <div class="sw-wide">
+      <span class="sw-draft-note">PREVIEW DRAFT: every price below is a proposal. It is not final yet.</span>
       <h2 id="pricingTitle">Start small. Grow into your team.</h2>
-      <p class="sw-lede">Get a taste first. Pick one result you want, or let a whole team carry it. Month to month. Secure checkout through Square. Ad spend is paid straight to the ad platform, never marked up.</p>
+      <div class="sw-offer-grid sw-offer-plans">
+        <article class="sw-who-hero" id="who-team-offer">
+          <p class="sw-who-kicker">Who Team</p>
+          <p class="sw-who-price">$1,500<span>/month</span></p>
+          <p class="sw-who-save">The parts add up to $2,100. You save $600.</p>
+          <p class="sw-who-for">For the owner who does it all alone.</p>
+          <ul class="sw-who-bits">
+            <li><span class="sw-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v2a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h2a2 2 0 0 1 2 1.7c.1.9.3 1.7.6 2.5a2 2 0 0 1-.5 2.1L7.1 9.4a16 16 0 0 0 6 6l1.1-1.1a2 2 0 0 1 2.1-.5c.8.3 1.6.5 2.5.6A2 2 0 0 1 22 16.9z"/></svg></span><span><b>Grace Pro.</b> Callbacks, follow-up, reminders, late invoices.</span></li>
+            <li><span class="sw-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M8 6V4m8 2V4"/></svg></span><span><b>Social Growth.</b> 20 posts and 4 short videos (reels) a month, plus comment and message replies.</span></li>
+            <li><span class="sw-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span><b>We keep your group active (Keep-Alive).</b> 15 to 20 posts in your group. New members get a welcome. Comments and messages get answers.</span></li>
+            <li><span class="sw-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 20V9"/></svg></span><span><b>Your Smart Page</b> stays up to date.</span></li>
+            <li><span class="sw-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5"/></svg></span><span>A monthly results report, plus one planning call.</span></li>
+          </ul>
+          <p class="sw-who-result">No lead is left waiting. Your group stays active. People see you every week.</p>
+          <a class="btn" href="#start" data-plan="A whole team">Get your Who</a>
+          <p class="sw-who-more">Need more? We can add more posts, longer videos, or Facebook ads. Just ask.</p>
+        </article>
+      </div>
+      <p class="sw-lede">Try it first. Pick one result you want, or let a whole team carry it. Month to month. You pay through a secure Square link. Ad spend goes straight to the ad platform. We do not add a markup.</p>
 
       <div class="sw-starter">
         <article class="sw-tier"><p class="sw-tname">Start here</p><div class="sw-amt">Free</div><p class="sw-for">Your SuperWho Smart Page</p><ul><li>Your page on SuperWho.io, built for you</li><li>A request box so people can reach you</li><li>A person reviews it before you see it</li></ul><p class="sw-outcome">One link that works while you work.</p><a class="btn" href="#start" data-plan="Free page">Get your Who</a></article>
-        <article class="sw-tier"><p class="sw-tname">Basic</p><div class="sw-amt">$9<small>/month</small></div><p class="sw-for">Keep your page working</p><ul><li>We keep your page current</li><li>An alert the moment someone sends a request</li><li>Add it any time, or not at all</li></ul><p class="sw-outcome">You never miss a request from your page.</p><a class="btn secondary" href="#start" data-plan="Free page">Choose Basic</a></article>
-        <article class="sw-tier"><p class="sw-tname">Try Grace <span class="sw-prop">PROPOSED</span></p><div class="sw-amt">$97<small>/month</small></div><p class="sw-for">First 14 days free</p><ul><li>Missed-call text back</li><li>Appointment booking and reminders</li><li>A short weekly note on what she handled</li></ul><p class="sw-outcome">Feel what it is like when nothing slips.</p><a class="btn secondary" href="#start" data-plan="Grace trial">Try Grace</a></article>
+        <article class="sw-tier"><p class="sw-tname">Basic</p><div class="sw-amt">$9<small>/month</small></div><p class="sw-for">Keep your page working</p><ul><li>We keep your page current</li><li>An alert as soon as someone sends a request</li><li>Add it any time, or not at all</li></ul><p class="sw-outcome">You never miss a request from your page.</p><a class="btn secondary" href="#start" data-plan="Free page">Choose Basic</a></article>
+        <article class="sw-tier"><p class="sw-tname">Try Grace <span class="sw-prop">PROPOSED</span></p><div class="sw-amt">$97<small>/month</small></div><p class="sw-for">First 14 days free</p><ul><li>Missed-call text back</li><li>Appointment booking and reminders</li><li>A short weekly note on what she handled</li></ul><p class="sw-outcome">Feel what it is like when nothing slips by.</p><a class="btn secondary" href="#start" data-plan="Grace trial">Try Grace</a></article>
       </div>
 
       <h3 class="sw-eyebrow" style="margin-top:8px">Pick one result</h3>
@@ -1796,8 +1947,8 @@
       <div class="sw-panel" role="tabpanel" id="p-social" aria-labelledby="t-social">
         <div class="sw-tiers">
           <article class="sw-tier"><p class="sw-tname">Social Essentials</p><div class="sw-amt">$497<small>/month</small></div><p class="sw-for">Show up every week</p><ul><li>12 posts a month on Facebook and Instagram</li><li>Written in your voice, with your photos or simple graphics</li><li>We schedule and publish to your Facebook and Instagram</li><li>You approve before anything posts</li><li>One-page monthly report</li></ul><p class="sw-outcome">Result: you stay in front of the people who refer and buy.</p><a class="btn secondary" href="#start" data-plan="One result (social, community, Grace or ads)">Choose</a></article>
-          <article class="sw-tier sw-feat"><p class="sw-tname">Social Growth</p><div class="sw-amt">$997<small>/month</small></div><p class="sw-for">Turn attention into inquiries</p><ul><li>20 posts and 4 short videos (reels) a month</li><li>Up to 3 platforms</li><li>Comments and messages get answered fast, so no one slips through the cracks. A missed message can be a missed sale</li><li>Monthly plan built around your offers and calendar</li><li>Weekly report</li></ul><p class="sw-outcome">Result: more conversations that start from your posts.</p><a class="btn" href="#start" data-plan="One result (social, community, Grace or ads)">Choose</a></article>
-          <article class="sw-tier"><p class="sw-tname">Social Premium</p><div class="sw-amt">$1,497<small>/month</small></div><p class="sw-for">Own your market’s feed</p><ul><li>30 posts and 8 short videos a month</li><li>Up to 4 platforms</li><li>Comment and message replies every day. A missed message can be a missed sale</li><li>Monthly strategy call</li><li>Ad-ready creative every month</li><li>Reports tied to inquiries, not likes</li></ul><p class="sw-outcome">Result: social becomes a lead source you can count.</p><a class="btn secondary" href="#start" data-plan="One result (social, community, Grace or ads)">Choose</a></article>
+          <article class="sw-tier sw-feat"><p class="sw-tname">Social Growth</p><div class="sw-amt">$997<small>/month</small></div><p class="sw-for">Turn attention into new questions</p><ul><li>20 posts and 4 short videos (reels) a month</li><li>Up to 3 platforms</li><li>Comments and messages get answered fast, so no one slips through the cracks. A missed message can be a missed sale.</li><li>A monthly plan built around your offers and calendar</li><li>Weekly report</li></ul><p class="sw-outcome">Result: more conversations that start from your posts.</p><a class="btn" href="#start" data-plan="One result (social, community, Grace or ads)">Choose</a></article>
+          <article class="sw-tier"><p class="sw-tname">Social Premium</p><div class="sw-amt">$1,497<small>/month</small></div><p class="sw-for">Show up more than anyone else in your market</p><ul><li>30 posts and 8 short videos a month</li><li>Up to 4 platforms</li><li>Comment and message replies every day. A missed message can be a missed sale.</li><li>Monthly strategy call</li><li>Ad-ready images and video every month</li><li>Reports tied to new questions, not likes</li></ul><p class="sw-outcome">Result: social becomes a source of leads you can count.</p><a class="btn secondary" href="#start" data-plan="One result (social, community, Grace or ads)">Choose</a></article>
         </div>
       </div>
 
@@ -1814,44 +1965,71 @@
         <div class="sw-tiers">
           <article class="sw-tier"><p class="sw-tname">Grace Essentials</p><div class="sw-amt">$297<small>/month</small></div><p class="sw-for">No lead left on voicemail</p><ul><li>Missed-call text back within minutes</li><li>Appointment booking on your calendar</li><li>Reminders and confirmations to you and your client</li><li>Weekly summary</li></ul><p class="sw-outcome">Result: more booked jobs from calls you already get.</p><a class="btn secondary" href="#start" data-plan="One result (social, community, Grace or ads)">Choose</a></article>
           <article class="sw-tier sw-feat"><p class="sw-tname">Grace Pro</p><div class="sw-amt">$597<small>/month</small></div><p class="sw-for">Follow-up that gets you paid</p><ul><li>Everything in Essentials</li><li>Follow-up on quotes until they decide</li><li>Kind reminders on late invoices, and a list of who has paid</li><li>Callbacks and confirmations by phone</li><li>Review requests after each job</li></ul><p class="sw-outcome">Result: fewer cold deals and faster cash.</p><a class="btn" href="#start" data-plan="One result (social, community, Grace or ads)">Choose</a></article>
-          <article class="sw-tier"><p class="sw-tname">How Grace works</p><div class="sw-amt" style="font-size:26px">Honest by design</div><ul><li>She signs texts Grace</li><li>When she places a call, she tells people she is an AI assistant. Those outbound calls are recorded</li><li>After two texts with no reply, she stops texting from her number</li><li>You decide what she says and when</li></ul><p class="sw-outcome">Real people on our team direct and check her work.</p></article>
+          <article class="sw-tier"><p class="sw-tname">How Grace works</p><div class="sw-amt" style="font-size:26px">Honest by design</div><ul><li>She signs texts Grace</li><li>When she places a call, she tells people she is an AI assistant. Those calls are recorded.</li><li>After two texts with no reply, she stops texting from her number</li><li>You decide what she says and when</li></ul><p class="sw-outcome">Real people on our team direct and check her work.</p></article>
         </div>
       </div>
 
       <div class="sw-panel" role="tabpanel" id="p-ads" aria-labelledby="t-ads" hidden>
         <div class="sw-tiers">
-          <article class="sw-tier sw-feat"><p class="sw-tname">Ads Management</p><div class="sw-amt">$750<small>/month</small></div><p class="sw-for">Plus ad spend, paid straight to Facebook, Instagram or TikTok. For spend up to $5,000 a month.</p><ul><li>Your starting numbers written down before any ad goes live</li><li>Tracking pixel and tracking links on every ad</li><li>3 to 6 ad creatives a month</li><li>Weekly check and adjust</li><li>Monthly report: cost per lead, and which ad brought it</li></ul><p class="sw-outcome">Result: you know what a customer costs you.</p><a class="btn" href="#start" data-plan="One result (social, community, Grace or ads)">Choose</a></article>
-          <article class="sw-tier"><p class="sw-tname">Pairs well with</p><div class="sw-amt" style="font-size:26px">Grace Pro</div><ul><li>Ads bring the lead</li><li>Grace answers it in minutes and books it</li><li>The report shows what it turned into</li></ul><p class="sw-outcome">Paying for clicks nobody answers is the most expensive mistake in ads.</p></article>
+          <article class="sw-tier sw-feat"><p class="sw-tname">Ads Management</p><div class="sw-amt">$750<small>/month</small></div><p class="sw-for">Plus ad spend, paid straight to Facebook, Instagram or TikTok. For spend up to $5,000 a month.</p><ul><li>Your starting numbers written down before any ad goes live</li><li>Tracking on every ad, so you can see what worked</li><li>3 to 6 ad creatives a month</li><li>Weekly check and adjust</li><li>A monthly report: what you paid for each lead, and which ad brought it</li></ul><p class="sw-outcome">Result: you know what you paid to get a new customer.</p><a class="btn" href="#start" data-plan="One result (social, community, Grace or ads)">Choose</a></article>
+          <article class="sw-tier"><p class="sw-tname">Pairs well with</p><div class="sw-amt" style="font-size:26px">Grace Pro</div><ul><li>Ads bring the lead</li><li>Grace answers it in minutes and books it</li><li>The report shows what it turned into</li></ul><p class="sw-outcome">Paying for clicks that nobody answers is a costly mistake.</p></article>
         </div>
       </div>
 
       <h3 class="sw-eyebrow" style="margin-top:34px">Or let a whole team carry it</h3>
       <div class="sw-tiers">
-        <article class="sw-tier sw-feat"><p class="sw-tname">Who Team</p><div class="sw-amt">$1,500<small>/month</small></div><p class="sw-for">For the owner doing it all alone</p><ul><li>Grace Pro: callbacks, follow-up, reminders, late invoices</li><li>Social Growth: 20 posts and 4 short videos (reels) a month, plus comment and message replies</li><li>Community upkeep (Keep-Alive): 15 to 20 posts in your group, new members welcomed, comments and messages answered</li><li>Your Smart Page, kept current</li><li>Monthly results report and one planning call</li></ul><p class="sw-outcome">Result: no lead goes unanswered, your group stays alive, and you are seen every week.</p><a class="btn secondary" href="#start" data-plan="A whole team">Choose</a><p class="sw-who-more">Need more? More posts, long-form video and Facebook ads management are available. Just ask.</p></article>
-        <article class="sw-tier"><p class="sw-tname">Growth Team</p><div class="sw-amt">$3,000<small>/month</small></div><p class="sw-for">For a business ready to grow on purpose</p><ul><li>Everything in Who Team</li><li>Social Premium in place of Social Growth</li><li>Community Growth in place of Community Keep-Alive</li><li>Ads Management (spend paid to Facebook, Instagram or TikTok)</li><li>Weekly results report and two planning calls a month</li></ul><p class="sw-outcome">Result: leads come in, get answered, and get counted.</p><a class="btn" href="#start" data-plan="A whole team">Choose</a></article>
-        <article class="sw-tier"><p class="sw-tname">Executive Team</p><div class="sw-amt">$5,000<small>/month</small></div><p class="sw-for">For the leader who wants out of the weeds</p><ul><li>Everything in Growth Team</li><li>Community Leader in place of Community Growth</li><li>Ads for spend up to $10,000 a month</li><li>Weekly operations report: calendar, pipeline, money owed, content, community</li><li>A planning call every week, and same-day replies so nothing waits</li></ul><p class="sw-outcome">Result: you lead. Your team handles the Hows.</p><a class="btn secondary" href="#start" data-plan="A whole team">Choose</a></article>
+        <article class="sw-tier sw-feat"><p class="sw-tname">Who Team</p><div class="sw-amt">$1,500<small>/month</small></div><p class="sw-for">For the owner who does it all alone.</p><ul><li>Grace Pro: callbacks, follow-up, reminders, late invoices</li><li>Social Growth: 20 posts and 4 short videos (reels) a month, plus comment and message replies</li><li>We keep your group active (Keep-Alive): 15 to 20 posts in your group, new members welcomed, and comments and messages answered</li><li>Your Smart Page stays up to date</li><li>Monthly results report and one planning call</li></ul><p class="sw-outcome">Result: no lead is left waiting, your group stays active, and people see you every week.</p><a class="btn secondary" href="#start" data-plan="A whole team">Choose</a><p class="sw-who-more">Need more? We can add more posts, longer videos, or Facebook ads. Just ask.</p></article>
+        <article class="sw-tier"><p class="sw-tname">Growth Team</p><div class="sw-amt">$3,000<small>/month</small></div><p class="sw-for">For a business ready to grow on purpose.</p><ul><li>Everything in Who Team</li><li>Social Premium in place of Social Growth</li><li>Community Growth in place of Community Keep-Alive</li><li>Ads Management (spend paid to Facebook, Instagram or TikTok)</li><li>Weekly results report and two planning calls a month</li></ul><p class="sw-outcome">Result: leads come in, get answered, and get counted.</p><a class="btn" href="#start" data-plan="A whole team">Choose</a></article>
+        <article class="sw-tier"><p class="sw-tname">Executive Team</p><div class="sw-amt">$5,000<small>/month</small></div><p class="sw-for">For the leader who wants out of the weeds</p><ul><li>Everything in Growth Team</li><li>Community Leader in place of Community Growth</li><li>Ads for spend up to $10,000 a month</li><li>Weekly operations report: calendar, pipeline, money owed, content, community</li><li>A planning call every week, and same-day replies so nothing waits</li></ul><p class="sw-outcome">Result: you lead. Your team handles the daily work.</p><a class="btn secondary" href="#start" data-plan="A whole team">Choose</a></article>
       </div>
-      <p class="sw-note">For comparison, the typical US executive assistant earns about $6,400 a month before benefits, and part-time fractional COO help usually starts around $3,000 a month. Your Who brings a whole team.</p>
+      <p class="sw-note">For comparison, a typical full-time assistant in the U.S. earns about $6,400 a month before benefits. Part-time operations help often starts around $3,000 a month. Your Who brings a whole team.</p>
     </div>
   </section>
-
-  <section class="sw-sec" id="in-their-words" aria-labelledby="wordsTitle">
+<section class="sw-sec" id="who-for" aria-labelledby="whoForTitle">
     <div class="sw-wide">
-      <span class="sw-draft-note">PREVIEW DRAFT: needs permission before public use</span>
+      <h2 id="whoForTitle">Who it is for</h2>
+      <p class="sw-lede">People with real work, real people to serve, and not enough hours.</p>
+      <div class="sw-ngrid">
+        <article class="sw-ncard"><p class="sw-who">Business owners</p><h3>Busy enough to drown in it.</h3><p>Your Who takes the follow-ups, the late bill nudges, the calendar, and the posting. You can run the business.</p></article>
+        <article class="sw-ncard"><p class="sw-who">Pastors and ministries</p><h3>The ministry never stops. The admin work never stops either.</h3><p>Your Who handles event reminders, thank-yous, follow-up with new people, and social posts. You can focus on people.</p></article>
+        <article class="sw-ncard"><p class="sw-who">Coaches and health practitioners</p><h3>You trained to help people, not chase new questions.</h3><p>Your Who answers new questions, confirms bookings, and keeps your content going. Your time goes to clients.</p></article>
+        <article class="sw-ncard"><p class="sw-who">Service businesses</p><h3>Every missed call is a job someone else may get.</h3><p>Your Who answers, follows up on quotes, and keeps the schedule straight. You can stay on the job.</p></article>
+        <article class="sw-ncard"><p class="sw-who">Short-term rental hosts</p><h3>Guest messages do not wait for Monday.</h3><p>Your Who keeps calendars lined up, answers guest questions, and helps you grow direct bookings.</p></article>
+        <article class="sw-ncard"><p class="sw-who">Nonprofits and mission organizations</p><h3>Big heart. Small team.</h3><p>Your Who handles supporter updates, volunteer follow-up, and reports. The mission gets your best hours.</p></article>
+      </div>
+    </div>
+  </section>
+<section class="sw-sec sw-sec-light" id="proof" aria-labelledby="proofTitle">
+    <div class="sw-wide">
+      <p class="sw-eyebrow">Work we can already show</p>
+      <h2 id="proofTitle">What we have already built</h2>
+      <p class="sw-lede">These are real projects. Client names and private details are left out. Results and reviews will show here when clients have them. We will not make them up.</p>
+      <div class="sw-ngrid">
+        <article class="sw-ncard"><p class="sw-who">Community management</p><h3>Two Skool groups, built from scratch</h3><p>Group setup, classroom courses, cover art, and a welcome flow for two professionals. We built them free, to prove we could.</p></article>
+        <article class="sw-ncard"><p class="sw-who">Social media</p><h3>Our own ministry’s posting schedule</h3><p>FireSnatchers posts are written in our voice, set to go out, and published to Facebook, Instagram, and TikTok. They are approved before they go out.</p></article>
+        <article class="sw-ncard"><p class="sw-who">Live test bed</p><h3>A business owner using his Who on real work</h3><p>Real clients. Real follow-ups. A real calendar. This is where the reviews will come from first.</p></article>
+        <article class="sw-ncard"><p class="sw-who">Smart Pages · In progress</p><h3>Pages that talk back</h3><p>This is in progress. Smart Pages for a lawn care company, a short-term rental host, a pastor, and a missions group. A talking page is planned. It is not on every page today.</p></article>
+        <article class="sw-ncard"><p class="sw-who">Grace</p><h3>Calls and texts that sound like a person who cares</h3><p>Booking, reminders, follow-ups, and, once, a phone apology. Grace is an AI assistant. When she places a call, she tells people she is an AI assistant. Those calls are recorded.</p></article>
+        <article class="sw-ncard"><p class="sw-who">Video</p><h3>Walkthrough videos for clients</h3><p>The first example, a landscaper estimate, is in See how it works above. More short walkthroughs are still being recorded.</p></article>
+      </div>
+    </div>
+  </section>
+<section class="sw-sec" id="in-their-words" aria-labelledby="wordsTitle">
+    <div class="sw-wide">
+      <span class="sw-draft-note">PREVIEW DRAFT: we need permission before this can be used in public</span>
       <h2 id="wordsTitle">In their words</h2>
       <figure class="sw-quote">
         <blockquote>“The improvements on the site are looking really great. Thank you so much for just such amazing job in this.”</blockquote>
         <figcaption><cite>Ministry leader, international missions, about the website we built</cite></figcaption>
-        <p class="sw-pending">PENDING his OK on exact text. This quote is about the website, not about Grace. A Grace comment will go here only after we have his exact words and his OK.</p>
+        <p class="sw-pending">Pending his OK on the exact text. This quote is about the website, not about Grace. A Grace comment will go here only after we have his exact words and his OK.</p>
       </figure>
     </div>
   </section>
-
-  <section class="sw-sec" id="start" aria-labelledby="startTitle">
+<section class="sw-sec sw-sec-light" id="start" aria-labelledby="startTitle">
     <div class="sw-wide">
       <p class="sw-eyebrow">About 2 minutes</p>
       <h2 id="startTitle">Get your Who</h2>
-      <p class="sw-lede">Tell us the one result you want most. We build your free Smart Page first. You see it before anyone else does, and you only pay if you choose a plan.</p>
+      <p class="sw-lede">Tell us the one result you want most. We build your free Smart Page first. You see it before anyone else does. You only pay if you choose a plan.</p>
       <div class="sw-form">
         <form id="pvForm" novalidate>
           <div class="field"><label for="pvName">Your name <span class="req">*</span></label><input id="pvName" autocomplete="name" required maxlength="80"></div>
@@ -1878,29 +2056,44 @@
               <option>Not sure</option>
             </select></div>
           <div class="form-row"><button type="submit" class="btn" id="pvSubmit">Get your Who</button><span class="status-msg" id="pvStatus" role="status" aria-live="polite"></span></div>
-          <p class="sw-note">No card to start. Paid plans use a secure Square checkout link we send after you have seen your page.</p>
+          <p class="sw-note">No card is needed to start. For paid plans, we send a secure Square checkout link after you have seen your page.</p>
         </form>
         <div class="sw-thanks" id="pvThanks">
-          <h3 style="font-family:var(--serif);font-size:26px;margin:0 0 10px;color:#F8F4EC">Thank you. Here is what happens next.</h3>
+          <h3 class="sw-thanks-title">Thank you. Here is what happens next.</h3>
           <ol class="steps"><li><b>1</b><span>We draft your free Smart Page, and a person on our team reviews it.</span></li><li><b>2</b><span>You get a private link to look it over and ask for changes.</span></li><li><b>3</b><span>If you picked a paid plan, we send your Square checkout link once you like what you see.</span></li></ol>
-          <p class="sw-pending" style="margin-top:16px">PREVIEW: nothing was sent. On the live page this would reach our team right away.</p>
+          <p class="sw-pending" style="margin-top:16px">PREVIEW: nothing was sent. On the live page, this would reach our team right away.</p>
         </div>
       </div>
     </div>
   </section>
-
-  <section class="sw-sec sw-faq" aria-labelledby="faqTitle">
+<section class="sw-sec sw-faq" aria-labelledby="faqTitle">
     <div class="sw-wide" style="max-width:760px">
       <h2 id="faqTitle">Questions</h2>
-      <details><summary>Why not just use a $20 AI app?</summary><p>Use one if it does the job. An app gives you a tool you still have to run. Your Who is a done-for-you team tied to a result: leads answered, follow-ups done, invoices paid, posts out, members kept.</p></details>
-      <details><summary>Is Grace a real person?</summary><p>Grace is an AI executive assistant. When she places a call, she tells people she is an AI assistant. Those outbound calls are recorded. Real people on our team set her up, direct her, and check her work.</p></details>
+      <details><summary>Why not just use a $20 AI app?</summary><p>Use one if it does the job. An app gives you a tool you still have to run. Your Who is a team that does the work for you. Leads get answers. Follow-ups get done. Invoices get paid. Posts go out. Members stay.</p></details>
+      <details><summary>Is Grace a real person?</summary><p>Grace is an AI assistant. When she places a call, she tells people she is an AI assistant. Those calls are recorded. Real people on our team set her up, guide her, and check her work.</p></details>
       <details><summary>Is there a contract?</summary><p>Month to month. Cancel before your next billing date.</p></details>
-      <details><summary>How do I pay?</summary><p>A secure Square checkout link. Ad spend is paid straight to the ad platform, not to us.</p></details>
-      <details><summary>Can I start with one thing and add more later?</summary><p>Yes. Most people start with the free page or one result, then add the rest when they see it working.</p></details>
-      <details><summary>Who is behind SuperWho?</summary><p>Jim Graham and the FireSnatchers team. We stand beside people doing kingdom work so that work can grow.</p></details>
+      <details><summary>How do I pay?</summary><p>You pay with a secure Square checkout link. Ad spend is paid straight to the ad platform, not to us.</p></details>
+      <details><summary>Can I start with one thing and add more later?</summary><p>Yes. Most people start with the free page or one result. Then they add more when they see it working.</p></details>
+      <details><summary>Who is behind SuperWho?</summary><p>Jim Graham and the FireSnatchers team. We stand with people doing kingdom work, so that work can grow.</p></details>
     </div>
   </section>
   <!-- ===== end PREVIEW ONLY ===== -->
+    <div class="below-inner">
+      <section class="block" id="what">
+        <h2>The mission</h2>
+        <p>SuperWho helps you get out of the busy work, and back to the work you believe God is calling you to. FireSnatchers stands with people doing kingdom work, so that work can grow.</p>
+      </section>
+      <section class="block" id="how">
+        <h2>How you begin</h2>
+        <ol class="steps">
+          <li><b>1</b> <span>Tell us the life and work you are building.</span></li>
+          <li><b>2</b> <span>Talk with us, or tap Get your Who.</span></li>
+          <li><b>3</b> <span>We stand with you. Your Who does the daily work.</span></li>
+        </ol>
+      </section>
+
+    </div>
+
 
     <footer class="foot">Contact: <a href="mailto:team@superwho.io">team@superwho.io</a></footer>
   </div>
@@ -3183,74 +3376,241 @@
       tabs.forEach(function (o) { o.setAttribute("aria-selected", o === t ? "true" : "false"); var p = document.getElementById(o.getAttribute("aria-controls")); if (p) p.hidden = o !== t; });
     });
   });
-  // calculator
+
   function parseLoose(t) {
-    t = String(t || "").trim().replace(/,/g, "");
+    t = String(t || "").trim().replace(/[$,]/g, "");
     if (t === "") return null;
     var v = parseFloat(t);
     return isFinite(v) && v >= 0 ? v : null;
   }
-  function num(id) {
+  function val(id) {
     var el = document.getElementById(id);
-    var v = parseLoose(el ? el.value : "");
-    return v && v > 0 ? v : 0;
+    return parseLoose(el ? el.value : "");
   }
-  function calc() {
-    var out = num("cMissed") * Math.min(num("cWin"), 100) / 100 * num("cJob");
-    var el = document.getElementById("cOut"); if (el) el.textContent = "$" + Math.round(out).toLocaleString("en-US");
-  }
-  ["cMissed", "cWin", "cJob"].forEach(function (id) { var el = document.getElementById(id); if (el) el.addEventListener("input", calc); });
-  calc();
-
-  // missed-message / lost-client calculator (visitor numbers only)
   function money(n) { return "$" + Math.round(n).toLocaleString("en-US"); }
-  function rawNum(id) {
+  function setVal(id, text) {
     var el = document.getElementById(id);
-    if (!el) return null;
-    return parseLoose(el.value);
+    if (el) el.value = text;
   }
-  function msgCalc() {
-    var need = document.getElementById("mNeed");
-    var box = document.getElementById("mResult");
-    var client = rawNum("mClient");
-    var missed = rawNum("mMissed");
-    if (missed === null) missed = 0;
-    var share = rawNum("mShare");
-    var outEl = document.getElementById("mOut");
-    if (client === null || client === 0) {
+  function $(id) { return document.getElementById(id); }
+
+  // Typical starting estimates only. Labeled on the page. Not research claims or promises.
+  var ASSUME = {
+    landscaping: { missed: 25, conv: 25, label: "landscaping" },
+    cleaning: { missed: 20, conv: 25, label: "cleaning" },
+    str: { missed: 20, conv: 25, label: "short-term rentals" },
+    cohost: { missed: 20, conv: 25, label: "co-hosting" },
+    photo: { missed: 20, conv: 20, label: "photography and content work" },
+    coach: { missed: 15, conv: 20, label: "coaching" },
+    home: { missed: 25, conv: 25, label: "home services" },
+    other: { missed: 20, conv: 20, label: "this kind of business" }
+  };
+
+  var yearly = false;
+  var inControl = false;
+  var busy = false;
+  var shown = false;
+
+  function bizKey() {
+    var sel = $("mBiz");
+    var typed = ($("mBizOther") && $("mBizOther").value.trim()) || "";
+    if (sel && sel.value && sel.value !== "other") return sel.value;
+    if (typed || (sel && sel.value === "other")) return "other";
+    return "";
+  }
+  function bizLabel() {
+    var a = ASSUME[bizKey()] || ASSUME.other;
+    var typed = $("mBizOther") && $("mBizOther").value.trim();
+    if (typed && (bizKey() === "other")) return typed;
+    return a.label;
+  }
+  function monthlyRevenue() {
+    var r = val("mRevenue");
+    if (r === null || r === 0) return null;
+    return yearly ? r / 12 : r;
+  }
+  function reduceMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function computeFromInputs() {
+    var rev = monthlyRevenue();
+    var price = val("mClient");
+    var sales = val("mSales");
+    var missedPct = val("mMissedPct");
+    var conv = val("mShare");
+    var missed = val("mMissed");
+    if (rev === null || price === null || price === 0) return null;
+    if (sales === null || sales === 0) sales = rev / price;
+    if (conv === null) conv = 20;
+    if (missedPct === null) missedPct = 20;
+    var convR = Math.min(conv, 100) / 100;
+    var missR = Math.min(missedPct, 100) / 100;
+    if (missed === null) {
+      var leads = convR > 0 ? sales / convR : 0;
+      missed = leads * missR;
+    }
+    var monthly = missed * convR * price;
+    return {
+      sales: sales,
+      missedPct: missedPct,
+      conv: conv,
+      missed: missed,
+      monthly: monthly,
+      yearly: monthly * 12,
+      price: price
+    };
+  }
+
+  function renderResult() {
+    var out = computeFromInputs();
+    var need = $("mNeed");
+    var box = $("mResult");
+    if (!out) {
       if (need) need.hidden = false;
       if (box) box.hidden = true;
-      if (outEl) { outEl.textContent = "Your number"; outEl.classList.add("is-empty"); }
       return;
     }
     if (need) need.hidden = true;
     if (box) box.hidden = false;
-    if (outEl) outEl.classList.remove("is-empty");
-    var rate = share === null ? 1 : Math.min(share, 100) / 100;
-    var monthly = client * missed * rate;
-    var times = monthly / 1500;
-    var out = document.getElementById("mOut");
-    var assume = document.getElementById("mAssume");
-    var timesEl = document.getElementById("mTimes");
-    var oneTwo = document.getElementById("mOneTwo");
-    if (out) out.textContent = money(monthly);
-    if (assume) {
-      assume.textContent = share === null
-        ? "If each of those missed messages or leads was a client at your number:"
-        : "If " + share + "% of those missed messages or leads would have bought:";
+    if ($("mOut")) $("mOut").textContent = money(out.monthly);
+    if ($("mYear")) $("mYear").textContent = "That is about " + money(out.yearly) + " a year.";
+    if ($("mTimes")) {
+      var times = out.monthly / 1500;
+      if (out.monthly <= 0) $("mTimes").textContent = "";
+      else if (times >= 10) $("mTimes").textContent = "That's about " + Math.round(times) + " times the $1,500 Who Team.";
+      else if (times >= 1) $("mTimes").textContent = "That's about " + (Math.round(times * 10) / 10) + " times the $1,500 Who Team.";
+      else $("mTimes").textContent = "That's about " + Math.round(times * 100) + "% of the $1,500 Who Team for the month.";
     }
-    if (timesEl) {
-      if (monthly <= 0) timesEl.textContent = "Enter a monthly count to see this next to the $1,500 Who Team.";
-      else if (times >= 10) timesEl.textContent = "That's about " + Math.round(times) + " times the $1,500 Who Team.";
-      else if (times >= 1) timesEl.textContent = "That's about " + (Math.round(times * 10) / 10) + " times the $1,500 Who Team.";
-      else timesEl.textContent = "That's about " + Math.round(times * 100) + "% of the $1,500 Who Team for the month.";
-    }
-    if (oneTwo) oneTwo.textContent = "At your number, one client is " + money(client) + ". Two is " + money(client * 2) + ".";
+    if ($("mOneTwo")) $("mOneTwo").textContent = "At your average sale price, one sale is " + money(out.price) + ". Two sales are " + money(out.price * 2) + ".";
     var payoff = document.querySelector("#mResult .sw-payoff");
-    if (payoff) payoff.hidden = !(Math.round(client * 2) >= 1500);
+    if (payoff) payoff.hidden = !(Math.round(out.price * 2) >= 1500);
   }
-  ["mClient", "mMissed", "mShare"].forEach(function (id) { var el = document.getElementById(id); if (el) el.addEventListener("input", msgCalc); });
-  msgCalc();
+
+  function setAssumptionsLocked(lock) {
+    ["mSales", "mMissedPct", "mShare", "mMissed"].forEach(function (id) {
+      var el = $(id);
+      if (el) el.readOnly = !!lock;
+    });
+    if ($("mControlNote")) $("mControlNote").hidden = !!lock;
+    if ($("mTakeControl")) $("mTakeControl").hidden = !lock;
+  }
+
+  function fillComputed(values, assume) {
+    setVal("mSales", String(Math.round(values.sales * 10) / 10));
+    setVal("mMissedPct", String(assume.missed));
+    setVal("mShare", String(assume.conv));
+    var convR = assume.conv / 100;
+    var leads = convR > 0 ? values.sales / convR : 0;
+    var missed = leads * (assume.missed / 100);
+    setVal("mMissed", String(Math.round(missed * 10) / 10));
+    if ($("mAssumeNote")) {
+      $("mAssumeNote").textContent =
+        "We used a typical starting estimate for " + bizLabel() +
+        ": about " + assume.missed + "% of leads may slip by, and about " +
+        assume.conv + "% of leads may become sales. These are estimates, not a promise. Your results will vary.";
+    }
+  }
+
+  function typeStatus(text, cb) {
+    var el = $("mAssistStatus");
+    var assist = $("mAssist");
+    if (assist) assist.hidden = false;
+    if (!el) { cb(); return; }
+    if (reduceMotion()) { el.textContent = text; cb(); return; }
+    el.textContent = "";
+    var i = 0;
+    var timer = setInterval(function () {
+      i += 1;
+      el.textContent = text.slice(0, i);
+      if (i >= text.length) { clearInterval(timer); setTimeout(cb, 280); }
+    }, 22);
+  }
+
+  function runAssistant() {
+    if (busy) return;
+    var key = bizKey();
+    var rev = monthlyRevenue();
+    var price = val("mClient");
+    if (!key) { if ($("mBiz")) $("mBiz").focus(); return; }
+    if (rev === null || rev === 0) { if ($("mRevenue")) $("mRevenue").focus(); return; }
+    if (price === null || price === 0) { if ($("mClient")) $("mClient").focus(); return; }
+    var assume = ASSUME[key] || ASSUME.other;
+    var sales = rev / price;
+    var values = { sales: sales };
+    busy = true;
+    shown = false;
+    inControl = false;
+    setAssumptionsLocked(true);
+    if ($("mAssumptions")) $("mAssumptions").hidden = true;
+    if ($("mResult")) $("mResult").hidden = true;
+    if ($("mNeed")) $("mNeed").hidden = true;
+    if ($("mAssist")) $("mAssist").hidden = false;
+    if ($("mAssistStatus")) $("mAssistStatus").textContent = "";
+
+    function done() {
+      fillComputed(values, assume);
+      if ($("mAssumptions")) $("mAssumptions").hidden = false;
+      if ($("mAssistStatus")) $("mAssistStatus").textContent = "Done. Here is the money you may be leaving on the table.";
+      renderResult();
+      shown = true;
+      busy = false;
+      var result = $("mResult");
+      if (result && result.scrollIntoView) {
+        try { result.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "nearest" }); } catch (e) {}
+      }
+    }
+
+    if (reduceMotion()) { done(); return; }
+
+    typeStatus("Figuring your sales per month...", function () {
+      setVal("mSales", String(Math.round(sales * 10) / 10));
+      if ($("mAssumptions")) $("mAssumptions").hidden = false;
+      typeStatus("Checking how many leads slip by...", function () {
+        setVal("mMissedPct", String(assume.missed));
+        var convR = assume.conv / 100;
+        var leads = convR > 0 ? sales / convR : 0;
+        setVal("mMissed", String(Math.round(leads * (assume.missed / 100) * 10) / 10));
+        typeStatus("Using a typical reply and close estimate for " + bizLabel() + "...", function () {
+          setVal("mShare", String(assume.conv));
+          done();
+        });
+      });
+    });
+  }
+
+  function onAssumeInput() {
+    if (!shown || !inControl) return;
+    renderResult();
+  }
+
+  if ($("mRevMonth") && $("mRevYear")) {
+    $("mRevMonth").addEventListener("click", function () {
+      yearly = false;
+      $("mRevMonth").setAttribute("aria-pressed", "true");
+      $("mRevYear").setAttribute("aria-pressed", "false");
+      if ($("mRevenueLabel")) $("mRevenueLabel").textContent = "Your average monthly revenue";
+      if ($("mRevHint")) $("mRevHint").hidden = true;
+    });
+    $("mRevYear").addEventListener("click", function () {
+      yearly = true;
+      $("mRevMonth").setAttribute("aria-pressed", "false");
+      $("mRevYear").setAttribute("aria-pressed", "true");
+      if ($("mRevenueLabel")) $("mRevenueLabel").textContent = "Your average yearly revenue";
+      if ($("mRevHint")) $("mRevHint").hidden = false;
+    });
+  }
+  if ($("seeLoss")) $("seeLoss").addEventListener("click", runAssistant);
+  if ($("mTakeControl")) $("mTakeControl").addEventListener("click", function () {
+    inControl = true;
+    setAssumptionsLocked(false);
+    if ($("mMissedPct")) $("mMissedPct").focus();
+  });
+  ["mSales", "mMissedPct", "mShare", "mMissed"].forEach(function (id) {
+    var el = $(id);
+    if (el) el.addEventListener("input", onAssumeInput);
+  });
+
   // plan buttons prefill the form
   document.querySelectorAll("a[data-plan]").forEach(function (a) {
     a.addEventListener("click", function () { var sel = document.getElementById("pvPlan"); if (!sel) return; var want = a.getAttribute("data-plan"); for (var i = 0; i < sel.options.length; i++) { if (sel.options[i].text === want) { sel.selectedIndex = i; break; } } });
@@ -3269,19 +3629,18 @@
 
 /* Load only the visible demo video; never autoplay. */
 (function () {
-  var mq = window.matchMedia('(max-width: 768px)');
+  var mq = window.matchMedia("(max-width: 768px)");
   function syncDemo() {
     var phone = mq.matches;
-    document.querySelectorAll('.sw-demo-desk, .sw-demo-phone').forEach(function (v) {
-      var show = v.classList.contains(phone ? 'sw-demo-phone' : 'sw-demo-desk');
+    document.querySelectorAll(".sw-demo-desk, .sw-demo-phone").forEach(function (v) {
+      var show = v.classList.contains(phone ? "sw-demo-phone" : "sw-demo-desk");
       if (!show && !v.paused) v.pause();
     });
   }
-  if (mq.addEventListener) mq.addEventListener('change', syncDemo);
+  if (mq.addEventListener) mq.addEventListener("change", syncDemo);
   else if (mq.addListener) mq.addListener(syncDemo);
   syncDemo();
 })();
-
 
 </script>
 </body>
