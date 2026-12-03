@@ -1057,71 +1057,404 @@
       .sw-two, .sw-vs { grid-template-columns: 1fr; }
     }
 
-    /* Preview-only first-screen and tab fixes */
+
+    /* ===== VISUAL REDESIGN: first screen, Who Team, calculator ===== */
+    .hero-eyebrow,
+    .hero-sub { display: none; }
     .hero-who-line {
-      font-size: 18px;
-      line-height: 1.4;
+      font-size: 20px;
+      line-height: 1.35;
       color: #F8F4EC;
-      margin: -6px 0 14px;
-      max-width: 28em;
+      margin: 0 0 0;
+      max-width: 22em;
       font-weight: 600;
+      text-shadow: 0 2px 16px rgba(8, 17, 30, 0.85);
     }
-    .live-demo-hint {
-      background: transparent;
-      border-radius: 0;
-      padding: 6px 8px;
-      font-size: 13px;
-      letter-spacing: 0.02em;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      text-decoration-color: rgba(240, 192, 64, 0.7);
+    .hero-stage h1 {
+      text-shadow: 0 2px 24px rgba(8, 17, 30, 0.7);
+    }
+    .hero-cta-wrap {
+      margin-top: 8px;
+    }
+    .hero-cta-wrap .btn {
+      min-height: 56px;
+      padding: 16px 36px;
+      font-size: 18px;
+      box-shadow: 0 10px 32px rgba(224, 144, 16, 0.42);
+    }
+    .hero-start {
+      margin: 10px 0 0;
+      color: #D5DEE9;
+      font-size: 14.5px;
       text-shadow: 0 1px 2px rgba(8, 17, 30, 0.85);
     }
-    .sw-tabs {
-      flex-wrap: wrap;
-      overflow: visible;
+    .hero-shade {
+      background:
+        linear-gradient(90deg,
+          rgba(8, 17, 30, 0.97) 0%,
+          rgba(8, 17, 30, 0.88) 28%,
+          rgba(8, 17, 30, 0.4) 58%,
+          rgba(8, 17, 30, 0.16) 100%),
+        linear-gradient(180deg, rgba(8, 17, 30, 0.45) 0%, transparent 24%, transparent 70%, rgba(8, 17, 30, 0.55) 100%);
     }
-    @media (max-width: 768px) {
-      .hero-stage { padding-top: 0; }
+    /* Product visual: a gold orb you can tap, even if the 3D model is still loading */
+    .live-demo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .live-demo-visual {
+      background: radial-gradient(ellipse at 50% 42%, rgba(246, 210, 90, 0.22), rgba(8, 17, 30, 0.15) 62%, transparent 70%);
+    }
+    .live-demo-fallback {
+      display: block !important;
+      position: absolute;
+      inset: 16%;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(255, 236, 170, 0.55), rgba(246, 210, 90, 0.18) 42%, rgba(8, 17, 30, 0.0) 70%);
+      box-shadow:
+        0 0 0 2px rgba(246, 210, 90, 0.35),
+        0 0 48px rgba(246, 210, 90, 0.28),
+        inset 0 0 40px rgba(246, 210, 90, 0.12);
+      pointer-events: none;
+    }
+    .live-demo-hint {
+      appearance: none;
+      background: rgba(8, 17, 30, 0.55);
+      border: 1px solid rgba(246, 210, 90, 0.55);
+      border-radius: 999px;
+      padding: 10px 18px;
+      min-height: 44px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--gold);
+      text-decoration: none;
+      text-shadow: 0 1px 2px rgba(8, 17, 30, 0.85);
+      margin-top: 6px;
+    }
+    .live-demo-hint:hover { color: #F6D25A; background: rgba(8, 17, 30, 0.7); }
+    .live-type-toggle {
+      min-height: 40px;
+      font-size: 13px;
+      color: #D5DEE9;
+    }
+
+    @media (min-width: 769px) {
       .hero-inner {
-        padding-top: calc(36px + env(safe-area-inset-top, 0px));
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(300px, 46%);
+        grid-template-rows: auto auto;
+        column-gap: 24px;
+        align-items: center;
+        padding-top: calc(72px + env(safe-area-inset-top, 0px));
       }
-      .hero-who-line {
-        font-size: 15px;
-        margin: 0 0 10px;
-        max-width: none;
-        font-weight: 600;
+      .hero-copy { grid-column: 1; grid-row: 1; max-width: 34em; }
+      .hero-cta-wrap { grid-column: 1; grid-row: 2; align-self: start; margin-top: 22px; }
+      .live-demo { grid-column: 2; grid-row: 1 / span 2; }
+      .hero-stage h1 {
+        font-size: clamp(42px, 4.6vw, 64px);
+        margin: 0 0 16px;
       }
+      .hero-who-line { font-size: 22px; }
+    }
+
+    @media (max-width: 768px) {
+      .hero-shade {
+        background:
+          linear-gradient(180deg,
+            rgba(8, 17, 30, 0.28) 0%,
+            rgba(8, 17, 30, 0.12) 18%,
+            rgba(8, 17, 30, 0.2) 42%,
+            rgba(8, 17, 30, 0.72) 68%,
+            rgba(8, 17, 30, 0.96) 100%);
+      }
+      .hero-inner {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: stretch;
+        padding-top: calc(40px + env(safe-area-inset-top, 0px));
+        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        gap: 6px;
+      }
+      .hero-copy { order: 1; max-width: none; }
       .live-demo {
         order: 2;
         flex: 0 0 auto;
         justify-content: flex-start;
-        padding-top: 10px;
+        padding-top: 4px;
         min-height: 0;
+        width: 100%;
+      }
+      .hero-cta-wrap { order: 3; margin-top: 8px; }
+      .hero-cta-wrap .btn { width: 100%; }
+      .logo { margin: 0 0 8px; }
+      .logo img { width: 36px; height: 36px; }
+      .logo span { font-size: 20px; }
+      .hero-stage h1 {
+        font-size: clamp(30px, 8vw, 38px);
+        margin: 0 0 8px;
+      }
+      .hero-who-line {
+        font-size: 16px;
+        margin: 0 0 4px;
+        max-width: none;
       }
       .live-demo-visual {
-        display: none;
+        display: block;
+        width: min(100%, 168px);
+        max-height: min(168px, 22svh);
+        aspect-ratio: 1 / 1;
+        margin: 0 auto;
       }
-      .hero-copy .btn { margin-top: 4px; }
+      .hero-start { text-align: center; }
     }
-    .sw-reply-value { margin: 22px 0 0; max-width: 760px; }
-    .sw-reply-value h3 { margin-bottom: 10px; }
-    .sw-reply-value p:last-child { margin-bottom: 0; }
-    @media (max-width: 640px) {
-      .sw-reply-value { padding: 18px 18px 20px; }
-      .sw-reply-value h3 { font-size: 22px; }
+
+    /* Compact the existing mission / how strip so the offer is close to the first screen */
+    .below-inner {
+      width: min(1040px, calc(100% - 40px));
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
     }
-    .sw-reply-value { max-width: 1040px; }
-    .sw-msg-calc { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
-    .sw-msg-calc .sw-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
-    .sw-msg-calc label { display: block; font-size: 13px; font-weight: 600; color: #E8EEF5; margin-bottom: 6px; }
-    .sw-msg-calc input { width: 100%; border-radius: 12px; border: 1px solid var(--line-strong); background: rgba(8,17,30,0.6); color: var(--ink); font: 16px var(--sans); padding: 11px 12px; min-height: 46px; }
-    .sw-msg-calc .sw-out { font-family: var(--serif); font-size: 30px; color: var(--gold); margin: 4px 0 8px; }
+    .below-inner .block {
+      padding: 28px 0 8px;
+      border-top: 0;
+    }
+    .below-inner .block:first-child { padding-top: 28px; }
+    .below-inner .block h2 { font-size: 22px; margin-bottom: 8px; }
+    .below-inner .block p, .below-inner .steps { font-size: 15.5px; }
+
+    /* Who Team + calculator offer */
+    .sw-offer { padding-top: 36px; }
+    .sw-offer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      align-items: stretch;
+      margin-top: 22px;
+    }
+    .sw-who-hero,
+    .sw-calc-hero {
+      background: linear-gradient(180deg, #15243A 0%, #101B2C 100%);
+      border: 1px solid rgba(240, 192, 64, 0.35);
+      border-radius: 22px;
+      padding: 26px 26px 28px;
+      display: flex;
+      flex-direction: column;
+    }
+    .sw-who-hero {
+      box-shadow: 0 0 0 1px rgba(240, 192, 64, 0.2) inset, 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+    .sw-who-kicker {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin: 0 0 6px;
+    }
+    .sw-who-price {
+      font-family: var(--serif);
+      font-size: 76px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 0.9;
+      color: #F8F4EC;
+      margin: 0 0 8px;
+    }
+    .sw-who-price span {
+      display: inline-block;
+      margin-left: 8px;
+      font-family: var(--sans);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0;
+      color: var(--gold);
+      vertical-align: 14px;
+    }
+    .sw-who-for {
+      color: #F8F4EC;
+      font-size: 17px;
+      font-weight: 600;
+      margin: 0 0 18px;
+    }
+    .sw-who-bits {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }
+    .sw-who-bits li {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: start;
+      color: #D5DEE9;
+      font-size: 15.5px;
+      line-height: 1.4;
+    }
+    .sw-who-bits b { color: #F8F4EC; font-weight: 600; }
+    .sw-ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(246, 210, 90, 0.12);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sw-ico svg { width: 16px; height: 16px; display: block; }
+    .sw-who-result {
+      margin: 20px 0 0;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      color: #F8F4EC;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .sw-who-hero .btn {
+      margin-top: 18px;
+      width: 100%;
+      min-height: 56px;
+      font-size: 17px;
+    }
+    .sw-calc-hero h3 {
+      font-family: var(--serif);
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      color: #F8F4EC;
+      margin: 0 0 10px;
+    }
+    .sw-calc-lede {
+      color: #D5DEE9;
+      font-size: 16px;
+      line-height: 1.45;
+      margin: 0 0 16px;
+    }
+    .sw-msg-calc { margin: 0; padding: 0; border: 0; }
+    .sw-msg-calc .sw-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin: 0 0 16px;
+    }
+    .sw-msg-calc label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #E8EEF5;
+      margin-bottom: 6px;
+    }
+    .sw-msg-calc input {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--line-strong);
+      background: rgba(8, 17, 30, 0.6);
+      color: var(--ink);
+      font: 16px var(--sans);
+      padding: 11px 12px;
+      min-height: 48px;
+    }
+    .sw-calc-stage {
+      background: rgba(8, 17, 30, 0.45);
+      border: 1px solid rgba(240, 192, 64, 0.28);
+      border-radius: 16px;
+      padding: 16px 18px 18px;
+      text-align: center;
+      margin-top: auto;
+    }
+    .sw-calc-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin: 0 0 4px;
+    }
+    .sw-calc-hero .sw-out,
+    .sw-msg-calc .sw-out {
+      font-family: var(--serif);
+      font-size: 56px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--gold);
+      margin: 0 0 8px;
+    }
+    .sw-times {
+      display: inline-block;
+      margin: 4px 0 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(246, 210, 90, 0.14);
+      color: #F8F4EC;
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+    .sw-payoff {
+      color: #F8F4EC;
+      font-size: 17px;
+      font-weight: 700;
+      margin: 8px 0 6px;
+      line-height: 1.3;
+    }
+    .sw-calc-hero .sw-fine,
     .sw-msg-calc .sw-fine { color: var(--muted); font-size: 13.5px; margin: 0 0 6px; }
-    .sw-payoff { color: #F8F4EC; font-size: 17px; font-weight: 600; margin: 10px 0 6px; }
+    .sw-calc-note {
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.45;
+      margin: 14px 0 0;
+    }
+
+    .sw-tabs { flex-wrap: wrap; overflow: visible; }
+
+    @media (max-width: 860px) {
+      .below-inner,
+      .sw-offer-grid { grid-template-columns: 1fr; }
+      .sw-who-price { font-size: 64px; }
+      .sw-calc-hero h3 { font-size: 28px; }
+      .sw-calc-hero .sw-out, .sw-msg-calc .sw-out { font-size: 48px; }
+    }
     @media (max-width: 640px) {
-      .sw-msg-calc .sw-row { grid-template-columns: 1fr; }
-      .sw-msg-calc .sw-out { font-size: 26px; }
+      .sw-who-hero, .sw-calc-hero { padding: 22px 18px 22px; }
+      .sw-who-price { font-size: 60px; }
+      .sw-who-price span { font-size: 16px; vertical-align: 10px; }
+      .sw-who-bits li { font-size: 15px; }
+    }
+
+    .sw-sec { scroll-margin-top: 44px; }
+    .sw-out.is-empty { color: rgba(246, 210, 90, 0.4); font-size: 42px; letter-spacing: -0.02em; }
+    @media (min-width: 769px) {
+      .hero-cta-wrap .btn { min-width: 260px; }
+      .hero-stage h1 { font-size: clamp(40px, 4.2vw, 58px); max-width: 12em; }
+      .live-demo { align-self: start; padding-top: 8px; }
+      .live-demo-visual { width: min(100%, 380px); max-height: none; aspect-ratio: 1 / 1; }
+      .live-demo-hint { background: rgba(8, 17, 30, 0.82); }
+    }
+    @media (max-width: 768px) {
+      .hero-stage { position: relative; }
+      .hero-copy .logo {
+        position: absolute;
+        top: calc(36px + env(safe-area-inset-top, 0px));
+        left: 20px;
+        margin: 0;
+      }
+      .live-demo-fallback {
+        box-shadow:
+          0 0 0 2px rgba(246, 210, 90, 0.5),
+          0 0 56px rgba(246, 210, 90, 0.4),
+          inset 0 0 40px rgba(246, 210, 90, 0.16);
+      }
     }
   </style>
 </head>
@@ -1140,11 +1473,10 @@
           <span>SuperWho</span>
         </div>
         <p class="hero-eyebrow">Your work should be much easier. Now it is.</p>
-        <h1>Exponentially more results. Exponentially less effort.</h1>
-        <p class="hero-who-line">A done-for-you team for your follow-ups, calendar and posts. Start with a free page.</p>
+        <h1>Exponentially more results.<br>Exponentially less effort.</h1>
+        <p class="hero-who-line">A done-for-you team for owners who want out of the weeds.</p>
         <p class="hero-sub">Get out of the weeds, and back to the work you believe God is calling you to.</p>
-        <a class="btn" href="#liveDemo" id="heroCta">Get your Who</a>
-      </div>
+        </div>
       <section class="live-demo" id="liveDemo" aria-label="Talk with a SuperWho">
         <div class="live-demo-visual">
           <canvas id="liveDemoStage" width="512" height="512" aria-hidden="true"></canvas>
@@ -1161,10 +1493,62 @@
         </form>
         <div id="swCardStage" class="sw-card-stage" aria-live="polite"></div>
       </section>
+      <div class="hero-cta-wrap">
+        <a class="btn" href="#liveDemo" id="heroCta">Get your Who</a>
+        <p class="hero-start">Start with a free page.</p>
+      </div>
+
     </div>
   </section>
 
   <div class="below">
+  <section class="sw-sec sw-offer" id="offer" aria-labelledby="offerTitle">
+    <div class="sw-wide">
+      <p class="sw-eyebrow">Start with a team, not a tool</p>
+      <h2 id="offerTitle">Your Who Team. One price. The Hows handled.</h2>
+      <div class="sw-offer-grid">
+        <article class="sw-who-hero" id="who-team-offer">
+          <p class="sw-who-kicker">Who Team</p>
+          <p class="sw-who-price">$1,500<span>/month</span></p>
+          <p class="sw-who-for">For the owner doing it all alone</p>
+          <ul class="sw-who-bits">
+            <li><span class="sw-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v2a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h2a2 2 0 0 1 2 1.7c.1.9.3 1.7.6 2.5a2 2 0 0 1-.5 2.1L7.1 9.4a16 16 0 0 0 6 6l1.1-1.1a2 2 0 0 1 2.1-.5c.8.3 1.6.5 2.5.6A2 2 0 0 1 22 16.9z"/></svg></span><span><b>Grace Pro.</b> Callbacks, follow-up, reminders, late invoices.</span></li>
+            <li><span class="sw-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M8 6V4m8 2V4"/></svg></span><span><b>Social Growth.</b> 20 posts and 4 videos a month, plus comment and message replies.</span></li>
+            <li><span class="sw-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span><b>Community upkeep (Keep-Alive).</b> 15 to 20 posts in your group, new members welcomed, comments and messages answered.</span></li>
+            <li><span class="sw-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 20V9"/></svg></span><span><b>Your Smart Page,</b> kept current.</span></li>
+            <li><span class="sw-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5"/></svg></span><span>Monthly results report and one planning call.</span></li>
+          </ul>
+          <p class="sw-who-result">No lead goes unanswered. Your group stays alive. You are seen every week.</p>
+          <a class="btn" href="#start" data-plan="A whole team">Get your Who</a>
+        </article>
+
+        <article class="sw-calc-hero" id="reply-value">
+          <p class="sw-eyebrow">The cost of a missed message</p>
+          <h3>A missed sale. Or a lost client.</h3>
+          <p class="sw-calc-lede">Any message you miss could be a sale you miss, or a client you lose. Enter what a client is worth to you.</p>
+          <div class="sw-msg-calc" id="msgCalc">
+            <div class="sw-row">
+              <div><label for="mClient">Value of one client ($)</label><input id="mClient" type="number" inputmode="decimal" min="0" step="1" placeholder="Your number"></div>
+              <div><label for="mMissed">Missed messages or leads a month</label><input id="mMissed" type="number" inputmode="numeric" min="0" value="10"></div>
+              <div><label for="mShare">Share that would have bought (%, optional)</label><input id="mShare" type="number" inputmode="decimal" min="0" max="100" placeholder="Optional"></div>
+            </div>
+            <div class="sw-calc-stage">
+              <p class="sw-calc-kicker">Monthly opportunity cost</p>
+              <p class="sw-out is-empty" id="mOut">Your number</p>
+              <p class="sw-fine" id="mNeed">Enter your number. This is your math, not a promise or a sample result.</p>
+              <div id="mResult" hidden>
+                <p class="sw-fine" id="mAssume"></p>
+                <p class="sw-times" id="mTimes"></p>
+                <p class="sw-payoff">Save just 1 or 2 clients and SuperWho pays for itself.</p>
+                <p class="sw-fine" id="mOneTwo"></p>
+              </div>
+            </div>
+            <p class="sw-calc-note">You could pay a whole team to do this, use a tool like ManyChat and get poor results, or have SuperWho do it around the clock.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
     <div class="below-inner">
       <section class="block" id="what">
         <h2>The mission</h2>
@@ -1182,6 +1566,9 @@
     </div>
 
   <!-- ===== PREVIEW ONLY: pricing + funnel sections (below the first screen) ===== -->
+
+  <!-- Featured offer: Who Team + missed-message calculator (visual, scannable) -->
+
   <section class="sw-sec" id="worth" aria-labelledby="worthTitle">
     <div class="sw-wide">
       <p class="sw-eyebrow">Why this costs more than a $20 app</p>
@@ -1223,29 +1610,6 @@
         <div class="sw-res"><div><span class="sw-k">What it does</span><b>Social media management</b><span>Posts drafted in your words, scheduled, and shown to you before they go out. Comments and messages get answered too. A missed one can be a missed sale.</span></div><div><span class="sw-k">Result</span><span>You stay in front of the people who refer and buy, and inquiries don't sit unanswered.</span></div><div><span class="sw-k">Worth it to you</span><span>Inquiries from being seen every week, plus each missed message times what a sale is worth to you. Put your number there.</span></div></div>
         <div class="sw-res"><div><span class="sw-k">What it does</span><b>Community management</b><span>Your Skool group built, welcomed, moderated and kept active, including replies to comments and messages. That takes time and skill, and it is part of what SuperWho does.</span></div><div><span class="sw-k">Result</span><span>Members stay longer, and a message that could have been a sale doesn't get missed.</span></div><div><span class="sw-k">Worth it to you</span><span>Members kept each month × membership price, plus what a missed sale is worth to you. Put your number there.</span></div></div>
         <div class="sw-res"><div><span class="sw-k">What it does</span><b>Ads you can measure</b><span>Every ad gets tracking, and your starting numbers are written down before it goes live.</span></div><div><span class="sw-k">Result</span><span>You know what a lead costs and which ad brought it.</span></div><div><span class="sw-k">Worth it to you</span><span>Leads × close rate × average job, minus spend.</span></div></div>
-      </div>
-      <div class="sw-card sw-reply-value" id="reply-value">
-        <span class="sw-label">Why answering comments and messages matters</span>
-        <h3>A missed message can be a missed sale. Or a lost client.</h3>
-        <p>Answering every comment and message is part of what SuperWho does. It takes time and skill. Any message you miss could be a sale you miss, or a client you lose.</p>
-        <p>You could pay a whole team to do it. You could use a tool like ManyChat and get poor results. Or SuperWho can do it around the clock, with results.</p>
-        <div class="sw-msg-calc" id="msgCalc">
-          <p class="sw-fine">Use your numbers. We'll show the monthly opportunity cost next to the $1,500 Who Team. This is your math, not a promise or a sample result.</p>
-          <div class="sw-row">
-            <div><label for="mClient">Value of one client ($)</label><input id="mClient" type="number" inputmode="decimal" min="0" step="1" placeholder="Your number"></div>
-            <div><label for="mMissed">Missed messages or leads a month</label><input id="mMissed" type="number" inputmode="numeric" min="0" value="10"></div>
-            <div><label for="mShare">Share that would have bought (%, optional)</label><input id="mShare" type="number" inputmode="decimal" min="0" max="100" placeholder="Leave blank if every one would buy"></div>
-          </div>
-          <div id="mNeed" class="sw-fine">Enter what one client is worth to you, and we'll do the math.</div>
-          <div id="mResult" hidden>
-            <p class="sw-fine" id="mAssume"></p>
-            <p class="sw-fine">Monthly opportunity cost</p>
-            <p class="sw-out" id="mOut"></p>
-            <p class="sw-fine" id="mTimes"></p>
-            <p class="sw-payoff">Save just 1 or 2 clients and SuperWho pays for itself.</p>
-            <p class="sw-fine" id="mOneTwo"></p>
-          </div>
-        </div>
       </div>
       <div class="sw-calc" id="calc">
         <h3>Do the math with your numbers</h3>
@@ -1389,8 +1753,8 @@
 
       <h3 class="sw-eyebrow" style="margin-top:34px">Or let a whole team carry it</h3>
       <div class="sw-tiers">
-        <article class="sw-tier"><p class="sw-tname">Who Team</p><div class="sw-amt">$1,500<small>/month</small></div><p class="sw-for">For the owner doing it all alone</p><ul><li>Grace Pro: callbacks, follow-up, reminders, late invoices</li><li>Social Growth: 20 posts and 4 videos a month, plus comment and message replies</li><li>Community upkeep (Keep-Alive): 15 to 20 posts in your group, new members welcomed, comments and messages answered</li><li>Your Smart Page, kept current</li><li>Monthly results report and one planning call</li></ul><p class="sw-outcome">Result: no lead goes unanswered, your group stays alive, and you are seen every week.</p><a class="btn secondary" href="#start" data-plan="A whole team">Choose</a></article>
-        <article class="sw-tier sw-feat"><p class="sw-tname">Growth Team</p><div class="sw-amt">$3,000<small>/month</small></div><p class="sw-for">For a business ready to grow on purpose</p><ul><li>Everything in Who Team</li><li>Social Premium in place of Social Growth</li><li>Community Growth in place of Community Keep-Alive</li><li>Ads Management (spend paid to Facebook, Instagram or TikTok)</li><li>Weekly results report and two planning calls a month</li></ul><p class="sw-outcome">Result: leads come in, get answered, and get counted.</p><a class="btn" href="#start" data-plan="A whole team">Choose</a></article>
+        <article class="sw-tier sw-feat"><p class="sw-tname">Who Team</p><div class="sw-amt">$1,500<small>/month</small></div><p class="sw-for">For the owner doing it all alone</p><ul><li>Grace Pro: callbacks, follow-up, reminders, late invoices</li><li>Social Growth: 20 posts and 4 videos a month, plus comment and message replies</li><li>Community upkeep (Keep-Alive): 15 to 20 posts in your group, new members welcomed, comments and messages answered</li><li>Your Smart Page, kept current</li><li>Monthly results report and one planning call</li></ul><p class="sw-outcome">Result: no lead goes unanswered, your group stays alive, and you are seen every week.</p><a class="btn secondary" href="#start" data-plan="A whole team">Choose</a></article>
+        <article class="sw-tier"><p class="sw-tname">Growth Team</p><div class="sw-amt">$3,000<small>/month</small></div><p class="sw-for">For a business ready to grow on purpose</p><ul><li>Everything in Who Team</li><li>Social Premium in place of Social Growth</li><li>Community Growth in place of Community Keep-Alive</li><li>Ads Management (spend paid to Facebook, Instagram or TikTok)</li><li>Weekly results report and two planning calls a month</li></ul><p class="sw-outcome">Result: leads come in, get answered, and get counted.</p><a class="btn" href="#start" data-plan="A whole team">Choose</a></article>
         <article class="sw-tier"><p class="sw-tname">Executive Team</p><div class="sw-amt">$5,000<small>/month</small></div><p class="sw-for">For the leader who wants out of the weeds</p><ul><li>Everything in Growth Team</li><li>Community Leader in place of Community Growth</li><li>Ads for spend up to $10,000 a month</li><li>Weekly operations report: calendar, pipeline, money owed, content, community</li><li>A planning call every week and same-day replies on business days</li></ul><p class="sw-outcome">Result: you lead. Your team handles the Hows.</p><a class="btn secondary" href="#start" data-plan="A whole team">Choose</a></article>
       </div>
       <p class="sw-note">For comparison, the typical US executive assistant earns about $6,400 a month before benefits, and part-time fractional COO help usually starts around $3,000 a month. Your Who brings a whole team.</p>
@@ -2771,13 +3135,16 @@
     var missed = rawNum("mMissed");
     if (missed === null) missed = 0;
     var share = rawNum("mShare");
+    var outEl = document.getElementById("mOut");
     if (client === null || client === 0) {
       if (need) need.hidden = false;
       if (box) box.hidden = true;
+      if (outEl) { outEl.textContent = "Your number"; outEl.classList.add("is-empty"); }
       return;
     }
     if (need) need.hidden = true;
     if (box) box.hidden = false;
+    if (outEl) outEl.classList.remove("is-empty");
     var rate = share === null ? 1 : Math.min(share, 100) / 100;
     var monthly = client * missed * rate;
     var times = monthly / 1500;
