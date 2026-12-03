@@ -1137,9 +1137,13 @@
     }
     .live-demo-hint:hover { color: #F6D25A; background: rgba(8, 17, 30, 0.7); }
     .live-type-toggle {
-      min-height: 40px;
+      min-height: 44px;
+      padding: 10px 12px;
       font-size: 13px;
       color: #D5DEE9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     @media (min-width: 769px) {
@@ -1155,7 +1159,7 @@
       .hero-cta-wrap { grid-column: 1; grid-row: 2; align-self: start; margin-top: 22px; }
       .live-demo { grid-column: 2; grid-row: 1 / span 2; }
       .hero-stage h1 {
-        font-size: clamp(42px, 4.6vw, 64px);
+        font-size: clamp(36px, 3.4vw, 48px);
         margin: 0 0 16px;
       }
       .hero-who-line { font-size: 22px; }
@@ -1435,10 +1439,26 @@
     .sw-sec { scroll-margin-top: 44px; }
     .sw-out.is-empty { color: rgba(246, 210, 90, 0.4); font-size: 42px; letter-spacing: -0.02em; }
     @media (min-width: 769px) {
+      .hero-copy { max-width: none; }
       .hero-cta-wrap .btn { min-width: 260px; }
-      .hero-stage h1 { font-size: clamp(40px, 4.2vw, 58px); max-width: 12em; }
+      .hero-stage h1 { font-size: clamp(36px, 3.4vw, 48px); max-width: none; }
+      .hero-h1-a { white-space: nowrap; }
       .live-demo { align-self: start; padding-top: 8px; }
-      .live-demo-visual { width: min(100%, 380px); max-height: none; aspect-ratio: 1 / 1; }
+      .live-demo-visual {
+        width: min(100%, 380px);
+        max-height: none;
+        aspect-ratio: 1 / 1;
+        background: radial-gradient(circle at 50% 48%, rgba(8, 17, 30, 0.88) 0%, rgba(8, 17, 30, 0.78) 48%, rgba(8, 17, 30, 0.4) 62%, transparent 72%);
+      }
+      .live-demo-fallback {
+        inset: 10%;
+        background:
+          radial-gradient(circle at 50% 38%, rgba(255, 236, 170, 0.55), rgba(246, 210, 90, 0.22) 42%, rgba(8, 17, 30, 0.55) 70%);
+        box-shadow:
+          0 0 0 2px rgba(246, 210, 90, 0.5),
+          0 0 56px rgba(246, 210, 90, 0.4),
+          inset 0 0 40px rgba(246, 210, 90, 0.16);
+      }
       .live-demo-hint { background: rgba(8, 17, 30, 0.82); }
     }
     @media (max-width: 768px) {
@@ -1456,6 +1476,21 @@
           inset 0 0 40px rgba(246, 210, 90, 0.16);
       }
     }
+
+    .sw-who-save {
+      margin: 0 0 12px;
+      color: var(--gold);
+      font-size: 15.5px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .hero-start a {
+      color: var(--gold);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(246, 210, 90, 0.55);
+    }
+    .hero-start a:hover { color: #F6D25A; }
   </style>
 </head>
 <body>
@@ -1473,7 +1508,7 @@
           <span>SuperWho</span>
         </div>
         <p class="hero-eyebrow">Your work should be much easier. Now it is.</p>
-        <h1>Exponentially more results.<br>Exponentially less effort.</h1>
+        <h1><span class="hero-h1-a">Exponentially more results.</span><br>Exponentially less effort.</h1>
         <p class="hero-who-line">A done-for-you team for owners who want out of the weeds.</p>
         <p class="hero-sub">Get out of the weeds, and back to the work you believe God is calling you to.</p>
         </div>
@@ -1494,8 +1529,8 @@
         <div id="swCardStage" class="sw-card-stage" aria-live="polite"></div>
       </section>
       <div class="hero-cta-wrap">
-        <a class="btn" href="#liveDemo" id="heroCta">Get your Who</a>
-        <p class="hero-start">Start with a free page.</p>
+        <a class="btn" href="#start" id="heroCta" data-plan="Free page">Get your Who</a>
+        <p class="hero-start">Start with a free page. <a href="#who-team-offer">Who Team $1,500/mo</a></p>
       </div>
 
     </div>
@@ -1510,6 +1545,7 @@
         <article class="sw-who-hero" id="who-team-offer">
           <p class="sw-who-kicker">Who Team</p>
           <p class="sw-who-price">$1,500<span>/month</span></p>
+          <p class="sw-who-save">The parts add up to $2,100. You save $600.</p>
           <p class="sw-who-for">For the owner doing it all alone</p>
           <ul class="sw-who-bits">
             <li><span class="sw-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v2a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h2a2 2 0 0 1 2 1.7c.1.9.3 1.7.6 2.5a2 2 0 0 1-.5 2.1L7.1 9.4a16 16 0 0 0 6 6l1.1-1.1a2 2 0 0 1 2.1-.5c.8.3 1.6.5 2.5.6A2 2 0 0 1 22 16.9z"/></svg></span><span><b>Grace Pro.</b> Callbacks, follow-up, reminders, late invoices.</span></li>
@@ -1528,9 +1564,9 @@
           <p class="sw-calc-lede">Any message you miss could be a sale you miss, or a client you lose. Enter what a client is worth to you.</p>
           <div class="sw-msg-calc" id="msgCalc">
             <div class="sw-row">
-              <div><label for="mClient">Value of one client ($)</label><input id="mClient" type="number" inputmode="decimal" min="0" step="1" placeholder="Your number"></div>
-              <div><label for="mMissed">Missed messages or leads a month</label><input id="mMissed" type="number" inputmode="numeric" min="0" value="10"></div>
-              <div><label for="mShare">Share that would have bought (%, optional)</label><input id="mShare" type="number" inputmode="decimal" min="0" max="100" placeholder="Optional"></div>
+              <div><label for="mClient">Value of one client ($)</label><input id="mClient" type="text" inputmode="decimal" min="0" step="1" placeholder="Your number"></div>
+              <div><label for="mMissed">Missed messages or leads a month</label><input id="mMissed" type="text" inputmode="numeric" min="0" value="10"></div>
+              <div><label for="mShare">Share that would have bought (%, optional)</label><input id="mShare" type="text" inputmode="decimal" min="0" max="100" placeholder="Optional"></div>
             </div>
             <div class="sw-calc-stage">
               <p class="sw-calc-kicker">Monthly opportunity cost</p>
@@ -1539,11 +1575,11 @@
               <div id="mResult" hidden>
                 <p class="sw-fine" id="mAssume"></p>
                 <p class="sw-times" id="mTimes"></p>
-                <p class="sw-payoff">Save just 1 or 2 clients and SuperWho pays for itself.</p>
+                <p class="sw-payoff" hidden>Save just 1 or 2 clients and SuperWho pays for itself.</p>
                 <p class="sw-fine" id="mOneTwo"></p>
               </div>
             </div>
-            <p class="sw-calc-note">You could pay a whole team to do this, use a tool like ManyChat and get poor results, or have SuperWho do it around the clock.</p>
+            <p class="sw-calc-note">You could pay a whole team to do this, use a tool like ManyChat and get poor results, or have SuperWho answer them on business days.</p>
           </div>
         </article>
       </div>
@@ -1615,9 +1651,9 @@
         <h3>Do the math with your numbers</h3>
         <p class="sw-fine">Missed-call callbacks only. Change the numbers to match your business.</p>
         <div class="sw-row">
-          <div><label for="cMissed">Missed calls a month</label><input id="cMissed" type="number" inputmode="numeric" min="0" value="10"></div>
-          <div><label for="cWin">Share you would win if called back fast (%)</label><input id="cWin" type="number" inputmode="numeric" min="0" max="100" value="20"></div>
-          <div><label for="cJob">Average job or client value ($)</label><input id="cJob" type="number" inputmode="numeric" min="0" value="500"></div>
+          <div><label for="cMissed">Missed calls a month</label><input id="cMissed" type="text" inputmode="numeric" min="0" value="10"></div>
+          <div><label for="cWin">Share you would win if called back fast (%)</label><input id="cWin" type="text" inputmode="numeric" min="0" max="100" value="20"></div>
+          <div><label for="cJob">Average job or client value ($)</label><input id="cJob" type="text" inputmode="numeric" min="0" value="500"></div>
         </div>
         <p class="sw-fine">Possible extra revenue a month</p>
         <p class="sw-out" id="cOut">$1,000</p>
@@ -2024,7 +2060,7 @@
       track("tap_request");
       if (window.SuperWhoLive && window.SuperWhoLive.startTalk) window.SuperWhoLive.startTalk();
     }
-    if (heroCta) heroCta.addEventListener("click", goRequest);
+    /* PREVIEW: #heroCta uses href="#start"; talk stays on Tap to talk */
     function val(id) {
       var el = document.getElementById(id);
       return el ? (el.value || "").trim() : "";
@@ -3110,7 +3146,17 @@
     });
   });
   // calculator
-  function num(id) { var v = parseFloat((document.getElementById(id) || {}).value); return isFinite(v) && v > 0 ? v : 0; }
+  function parseLoose(t) {
+    t = String(t || "").trim().replace(/,/g, "");
+    if (t === "") return null;
+    var v = parseFloat(t);
+    return isFinite(v) && v >= 0 ? v : null;
+  }
+  function num(id) {
+    var el = document.getElementById(id);
+    var v = parseLoose(el ? el.value : "");
+    return v && v > 0 ? v : 0;
+  }
   function calc() {
     var out = num("cMissed") * Math.min(num("cWin"), 100) / 100 * num("cJob");
     var el = document.getElementById("cOut"); if (el) el.textContent = "$" + Math.round(out).toLocaleString("en-US");
@@ -3123,10 +3169,7 @@
   function rawNum(id) {
     var el = document.getElementById(id);
     if (!el) return null;
-    var t = String(el.value || "").trim();
-    if (t === "") return null;
-    var v = parseFloat(t);
-    return isFinite(v) && v >= 0 ? v : null;
+    return parseLoose(el.value);
   }
   function msgCalc() {
     var need = document.getElementById("mNeed");
@@ -3165,6 +3208,8 @@
       else timesEl.textContent = "That's about " + Math.round(times * 100) + "% of the $1,500 Who Team for the month.";
     }
     if (oneTwo) oneTwo.textContent = "At your number, one client is " + money(client) + ". Two is " + money(client * 2) + ".";
+    var payoff = document.querySelector("#mResult .sw-payoff");
+    if (payoff) payoff.hidden = !(client * 2 >= 1500);
   }
   ["mClient", "mMissed", "mShare"].forEach(function (id) { var el = document.getElementById(id); if (el) el.addEventListener("input", msgCalc); });
   msgCalc();
