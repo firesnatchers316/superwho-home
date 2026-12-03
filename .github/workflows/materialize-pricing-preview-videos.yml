@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "pricing-preview-b11eb75c9b/*.mp4.b64"
+      - "pricing-preview-b11eb75c9b/*.mp4.b64.part*"
       - ".github/workflows/materialize-pricing-preview-videos.yml"
   workflow_dispatch:
 
@@ -18,31 +19,59 @@ jobs:
       - name: Check out
         uses: actions/checkout@v4
 
-      - name: Decode preview folder videos only
+      - name: Decode preview folder videos only, then remove encodings
         run: |
           set -euo pipefail
           dir="pricing-preview-b11eb75c9b"
           changed=0
           shopt -s nullglob
-          for b64 in "$dir"/*.mp4.b64; do
-            out="${b64%.b64}"
-            tmp="${out}.tmp"
-            base64 -d "$b64" > "$tmp"
+          decode_one() {
+            local prefix="$1"
+            local expected="$2"
+            local out="$dir/${prefix}.mp4"
+            local single="$dir/${prefix}.mp4.b64"
+            local tmp="${out}.tmp"
+            local parts
+            parts=( $(ls "$dir/${prefix}.mp4.b64.part"* 2>/dev/null | sort) )
+            if [ -f "$single" ]; then
+              base64 -d "$single" > "$tmp"
+            elif [ ${#parts[@]} -gt 0 ]; then
+              cat "${parts[@]}" | base64 -d > "$tmp"
+            else
+              echo "missing encoding for $prefix"
+              exit 1
+            fi
+            local actual
+            actual=$(wc -c < "$tmp" | tr -d ' ')
+            if [ "$actual" != "$expected" ]; then
+              echo "size mismatch for $prefix: got $actual expected $expected"
+              rm -f "$tmp"
+              exit 1
+            fi
             if [ ! -f "$out" ] || ! cmp -s "$tmp" "$out"; then
               mv "$tmp" "$out"
-              echo "updated $out"
+              echo "updated $out ($actual bytes)"
               changed=1
             else
               rm -f "$tmp"
               echo "unchanged $out"
             fi
-          done
-          if [ "$changed" = "0" ]; then
-            echo "Binaries already match the committed .b64 files"
-            exit 0
-          fi
+          }
+          decode_one "landscaper-16x9-v8" "20992230"
+          decode_one "landscaper-9x16-v8" "19801364"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$dir"/*.mp4
+          git add "$dir/landscaper-16x9-v8.mp4" "$dir/landscaper-9x16-v8.mp4"
+          # Remove split encodings from the preview folder only.
+          for f in "$dir"/landscaper-*.mp4.b64 "$dir"/landscaper-*.mp4.b64.part*; do
+            if [ -e "$f" ]; then
+              git rm -f "$f"
+              changed=1
+            fi
+          done
+          if [ "$changed" = "0" ]; then
+            echo "Binaries already match and encodings are already gone"
+            exit 0
+          fi
           git commit -m "Materialize landscaper demo videos in the pricing preview folder only"
           git push
