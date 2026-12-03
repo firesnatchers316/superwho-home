@@ -1181,7 +1181,7 @@
         justify-content: flex-end;
         align-items: stretch;
         padding-top: calc(40px + env(safe-area-inset-top, 0px));
-        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
         gap: 6px;
       }
       .hero-copy { order: 1; max-width: none; }
@@ -1485,12 +1485,19 @@
       line-height: 1.35;
     }
     .hero-start a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 6px;
       color: var(--gold);
       font-weight: 600;
-      text-decoration: none;
-      border-bottom: 1px solid rgba(246, 210, 90, 0.55);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: rgba(246, 210, 90, 0.55);
     }
     .hero-start a:hover { color: #F6D25A; }
+
+    #who-team-offer { scroll-margin-top: 48px; }
   </style>
 </head>
 <body>
@@ -3209,7 +3216,7 @@
     }
     if (oneTwo) oneTwo.textContent = "At your number, one client is " + money(client) + ". Two is " + money(client * 2) + ".";
     var payoff = document.querySelector("#mResult .sw-payoff");
-    if (payoff) payoff.hidden = !(client * 2 >= 1500);
+    if (payoff) payoff.hidden = !(Math.round(client * 2) >= 1500);
   }
   ["mClient", "mMissed", "mShare"].forEach(function (id) { var el = document.getElementById(id); if (el) el.addEventListener("input", msgCalc); });
   msgCalc();
