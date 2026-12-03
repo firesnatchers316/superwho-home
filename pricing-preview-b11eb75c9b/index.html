@@ -1111,6 +1111,18 @@
       .sw-reply-value { padding: 18px 18px 20px; }
       .sw-reply-value h3 { font-size: 22px; }
     }
+    .sw-reply-value { max-width: 1040px; }
+    .sw-msg-calc { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .sw-msg-calc .sw-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
+    .sw-msg-calc label { display: block; font-size: 13px; font-weight: 600; color: #E8EEF5; margin-bottom: 6px; }
+    .sw-msg-calc input { width: 100%; border-radius: 12px; border: 1px solid var(--line-strong); background: rgba(8,17,30,0.6); color: var(--ink); font: 16px var(--sans); padding: 11px 12px; min-height: 46px; }
+    .sw-msg-calc .sw-out { font-family: var(--serif); font-size: 30px; color: var(--gold); margin: 4px 0 8px; }
+    .sw-msg-calc .sw-fine { color: var(--muted); font-size: 13.5px; margin: 0 0 6px; }
+    .sw-payoff { color: #F8F4EC; font-size: 17px; font-weight: 600; margin: 10px 0 6px; }
+    @media (max-width: 640px) {
+      .sw-msg-calc .sw-row { grid-template-columns: 1fr; }
+      .sw-msg-calc .sw-out { font-size: 26px; }
+    }
   </style>
 </head>
 <body>
@@ -1214,9 +1226,26 @@
       </div>
       <div class="sw-card sw-reply-value" id="reply-value">
         <span class="sw-label">Why answering comments and messages matters</span>
-        <h3>A missed message can be a missed sale.</h3>
-        <p>Answering every comment and message is part of what SuperWho does. It takes time and skill. Any message you miss could be a sale you miss. Put what a sale is worth to you in that blank, and you'll feel why this is not busywork.</p>
+        <h3>A missed message can be a missed sale. Or a lost client.</h3>
+        <p>Answering every comment and message is part of what SuperWho does. It takes time and skill. Any message you miss could be a sale you miss, or a client you lose.</p>
         <p>You could pay a whole team to do it. You could use a tool like ManyChat and get poor results. Or SuperWho can do it around the clock, with results.</p>
+        <div class="sw-msg-calc" id="msgCalc">
+          <p class="sw-fine">Use your numbers. We'll show the monthly opportunity cost next to the $1,500 Who Team. This is your math, not a promise or a sample result.</p>
+          <div class="sw-row">
+            <div><label for="mClient">Value of one client ($)</label><input id="mClient" type="number" inputmode="decimal" min="0" step="1" placeholder="Your number"></div>
+            <div><label for="mMissed">Missed messages or leads a month</label><input id="mMissed" type="number" inputmode="numeric" min="0" value="10"></div>
+            <div><label for="mShare">Share that would have bought (%, optional)</label><input id="mShare" type="number" inputmode="decimal" min="0" max="100" placeholder="Leave blank if every one would buy"></div>
+          </div>
+          <div id="mNeed" class="sw-fine">Enter what one client is worth to you, and we'll do the math.</div>
+          <div id="mResult" hidden>
+            <p class="sw-fine" id="mAssume"></p>
+            <p class="sw-fine">Monthly opportunity cost</p>
+            <p class="sw-out" id="mOut"></p>
+            <p class="sw-fine" id="mTimes"></p>
+            <p class="sw-payoff">Save just 1 or 2 clients and SuperWho pays for itself.</p>
+            <p class="sw-fine" id="mOneTwo"></p>
+          </div>
+        </div>
       </div>
       <div class="sw-calc" id="calc">
         <h3>Do the math with your numbers</h3>
@@ -2724,6 +2753,54 @@
   }
   ["cMissed", "cWin", "cJob"].forEach(function (id) { var el = document.getElementById(id); if (el) el.addEventListener("input", calc); });
   calc();
+
+  // missed-message / lost-client calculator (visitor numbers only)
+  function money(n) { return "$" + Math.round(n).toLocaleString("en-US"); }
+  function rawNum(id) {
+    var el = document.getElementById(id);
+    if (!el) return null;
+    var t = String(el.value || "").trim();
+    if (t === "") return null;
+    var v = parseFloat(t);
+    return isFinite(v) && v >= 0 ? v : null;
+  }
+  function msgCalc() {
+    var need = document.getElementById("mNeed");
+    var box = document.getElementById("mResult");
+    var client = rawNum("mClient");
+    var missed = rawNum("mMissed");
+    if (missed === null) missed = 0;
+    var share = rawNum("mShare");
+    if (client === null || client === 0) {
+      if (need) need.hidden = false;
+      if (box) box.hidden = true;
+      return;
+    }
+    if (need) need.hidden = true;
+    if (box) box.hidden = false;
+    var rate = share === null ? 1 : Math.min(share, 100) / 100;
+    var monthly = client * missed * rate;
+    var times = monthly / 1500;
+    var out = document.getElementById("mOut");
+    var assume = document.getElementById("mAssume");
+    var timesEl = document.getElementById("mTimes");
+    var oneTwo = document.getElementById("mOneTwo");
+    if (out) out.textContent = money(monthly);
+    if (assume) {
+      assume.textContent = share === null
+        ? "If each of those missed messages or leads was a client at your number:"
+        : "If " + share + "% of those missed messages or leads would have bought:";
+    }
+    if (timesEl) {
+      if (monthly <= 0) timesEl.textContent = "Enter a monthly count to see this next to the $1,500 Who Team.";
+      else if (times >= 10) timesEl.textContent = "That's about " + Math.round(times) + " times the $1,500 Who Team.";
+      else if (times >= 1) timesEl.textContent = "That's about " + (Math.round(times * 10) / 10) + " times the $1,500 Who Team.";
+      else timesEl.textContent = "That's about " + Math.round(times * 100) + "% of the $1,500 Who Team for the month.";
+    }
+    if (oneTwo) oneTwo.textContent = "At your number, one client is " + money(client) + ". Two is " + money(client * 2) + ".";
+  }
+  ["mClient", "mMissed", "mShare"].forEach(function (id) { var el = document.getElementById(id); if (el) el.addEventListener("input", msgCalc); });
+  msgCalc();
   // plan buttons prefill the form
   document.querySelectorAll("a[data-plan]").forEach(function (a) {
     a.addEventListener("click", function () { var sel = document.getElementById("pvPlan"); if (!sel) return; var want = a.getAttribute("data-plan"); for (var i = 0; i < sel.options.length; i++) { if (sel.options[i].text === want) { sel.selectedIndex = i; break; } } });
