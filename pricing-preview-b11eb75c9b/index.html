@@ -1690,6 +1690,31 @@
     @media (prefers-reduced-motion: reduce) {
       .sw-assist-status { transition: none; }
     }
+
+    /* r7: FAQ and footer tap targets, skip, math, move chat orb on phones */
+    .sw-faq summary {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      padding-block: 10px;
+    }
+    .foot a { display: inline-block; padding: 14px 8px; }
+    .sw-assist { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .sw-assist-status { flex: 1 1 180px; }
+    .sw-skip {
+      flex: 0 0 auto; min-height: 44px; padding: 8px 14px;
+      border: 1px solid rgba(240, 192, 64, 0.55); border-radius: 999px;
+      background: transparent; color: #F6D25A; font: 600 15px var(--sans); cursor: pointer;
+    }
+    .sw-fine#mMath { color: #F8F4EC; font-size: 15.5px; font-weight: 600; margin: 0 0 10px; }
+    @media (max-width: 768px) {
+      #sw-chat-btn {
+        top: auto !important;
+        right: auto !important;
+        left: 12px !important;
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1751,41 +1776,7 @@
         </video>
       </div>
       <p class="sw-vcap">It is Monday morning. Rick finds two problems at a customer’s house. Jack says yes to the estimate. Grace, Jack’s AI assistant, walks the customer through it. The video is about 3 minutes. In this story, the job goes from the yard visit to a yes in 18 minutes. Jack spends about 2 minutes on it.</p>
-      <p class="sw-lede">More short videos are on the way. Each one will be under a minute. Each one will show one thing your Who takes off your plate.</p>
-      <div class="sw-vgrid">
-        <article class="sw-vcard">
-          <div class="sw-vframe" role="img" aria-label="Placeholder for video: Meet your Who">
-            <span class="sw-vtag">Placeholder video 1 of 4</span>
-            <div class="sw-play" aria-hidden="true"></div>
-            <span class="sw-vdur">0:55</span>
-          </div>
-          <div class="sw-vbody"><h3>Meet your Who</h3><p>Tap to talk or type. Your Who answers, takes the details, and tells you right away.</p></div>
-        </article>
-        <article class="sw-vcard">
-          <div class="sw-vframe" role="img" aria-label="Placeholder for video: Grace follows up so you don’t have to">
-            <span class="sw-vtag">Placeholder video 2 of 4</span>
-            <div class="sw-play" aria-hidden="true"></div>
-            <span class="sw-vdur">1:00</span>
-          </div>
-          <div class="sw-vbody"><h3>Grace follows up so you don’t have to</h3><p>Texts, reminders, and calls to your people. Plus a kind nudge on late invoices.</p></div>
-        </article>
-        <article class="sw-vcard">
-          <div class="sw-vframe" role="img" aria-label="Placeholder for video: Posts and calendar, handled">
-            <span class="sw-vtag">Placeholder video 3 of 4</span>
-            <div class="sw-play" aria-hidden="true"></div>
-            <span class="sw-vdur">0:50</span>
-          </div>
-          <div class="sw-vbody"><h3>Posts and calendar, handled</h3><p>Draft posts wait for your OK. New appointments land on your calendar as soon as you mention them.</p></div>
-        </article>
-        <article class="sw-vcard">
-          <div class="sw-vframe" role="img" aria-label="Placeholder for video: Your week in one short report">
-            <span class="sw-vtag">Placeholder video 4 of 4</span>
-            <div class="sw-play" aria-hidden="true"></div>
-            <span class="sw-vdur">0:45</span>
-          </div>
-          <div class="sw-vbody"><h3>Your week in one short report</h3><p>Who you talked to. What is scheduled. What is owed. And the one thing only you can decide.</p></div>
-        </article>
-      </div>
+      <p class="sw-lede">More examples coming soon.</p>
     </div>
   </section>
 
@@ -1825,17 +1816,18 @@
               <button type="button" class="sw-rev-btn" id="mRevMonth" aria-pressed="true">Monthly</button>
               <button type="button" class="sw-rev-btn" id="mRevYear" aria-pressed="false">Yearly</button>
             </div>
-            <input id="mRevenue" type="text" inputmode="decimal" min="0" placeholder="$10,000" autocomplete="off">
+            <input id="mRevenue" type="text" inputmode="decimal" min="0" placeholder="$8,000" autocomplete="off">
             <p class="sw-fine" id="mRevHint" hidden>If you enter a yearly number, we divide it by 12 to get a monthly number.</p>
           </div>
           <div class="sw-field">
             <label for="mClient">Your average sale price</label>
-            <input id="mClient" type="text" inputmode="decimal" min="0" step="1" placeholder="$500" autocomplete="off">
+            <input id="mClient" type="text" inputmode="decimal" min="0" step="1" placeholder="$250" autocomplete="off">
           </div>
           <p class="sw-loss-cta-wrap"><button type="button" class="btn" id="seeLoss">See What You're Losing</button></p>
           <p class="sw-fine" id="mNeed">Choose your business, add your monthly revenue and your average sale price, then tap See What You're Losing.</p>
           <div class="sw-assist" id="mAssist" hidden>
             <p class="sw-assist-status" id="mAssistStatus" aria-live="polite"></p>
+            <button type="button" class="sw-skip" id="mSkip">Skip</button>
           </div>
           <div class="sw-assumptions" id="mAssumptions" hidden>
             <p class="sw-fine">Your Who filled these in, in front of you. They are typical starting estimates, not a promise.</p>
@@ -1852,6 +1844,7 @@
           <div id="mResult" hidden>
             <p class="sw-calc-kicker">Money you may be leaving on the table</p>
             <p class="sw-loss-head" id="mLossHead">You may be leaving <span class="sw-out" id="mOut"></span> a month on the table.</p>
+            <p class="sw-fine" id="mMath"></p>
             <p class="sw-times" id="mYear"></p>
             <p class="sw-times" id="mTimes"></p>
             <p class="sw-payoff" hidden>Save just 1 or 2 sales, and SuperWho can pay for itself.</p>
@@ -2014,18 +2007,7 @@
       </div>
     </div>
   </section>
-<section class="sw-sec" id="in-their-words" aria-labelledby="wordsTitle">
-    <div class="sw-wide">
-      <span class="sw-draft-note">PREVIEW DRAFT: we need permission before this can be used in public</span>
-      <h2 id="wordsTitle">In their words</h2>
-      <figure class="sw-quote">
-        <blockquote>“The improvements on the site are looking really great. Thank you so much for just such amazing job in this.”</blockquote>
-        <figcaption><cite>Ministry leader, international missions, about the website we built</cite></figcaption>
-        <p class="sw-pending">Pending his OK on the exact text. This quote is about the website, not about Grace. A Grace comment will go here only after we have his exact words and his OK.</p>
-      </figure>
-    </div>
-  </section>
-<section class="sw-sec sw-sec-light" id="start" aria-labelledby="startTitle">
+<section class="sw-sec" id="start" aria-labelledby="startTitle">
     <div class="sw-wide">
       <p class="sw-eyebrow">About 2 minutes</p>
       <h2 id="startTitle">Get your Who</h2>
@@ -2066,7 +2048,7 @@
       </div>
     </div>
   </section>
-<section class="sw-sec sw-faq" aria-labelledby="faqTitle">
+<section class="sw-sec sw-sec-light sw-faq" aria-labelledby="faqTitle">
     <div class="sw-wide" style="max-width:760px">
       <h2 id="faqTitle">Questions</h2>
       <details><summary>Why not just use a $20 AI app?</summary><p>Use one if it does the job. An app gives you a tool you still have to run. Your Who is a team that does the work for you. Leads get answers. Follow-ups get done. Invoices get paid. Posts go out. Members stay.</p></details>
@@ -3369,7 +3351,6 @@
 <script>
 (function () {
   "use strict";
-  // tabs
   var tabs = document.querySelectorAll(".sw-tab");
   tabs.forEach(function (t) {
     t.addEventListener("click", function () {
@@ -3388,6 +3369,12 @@
     return parseLoose(el ? el.value : "");
   }
   function money(n) { return "$" + Math.round(n).toLocaleString("en-US"); }
+  function showNum(n) {
+    if (n === null || !isFinite(n)) return "";
+    var r = Math.round(n * 10) / 10;
+    if (Math.abs(r - Math.round(r)) < 1e-9) return String(Math.round(r));
+    return String(r);
+  }
   function setVal(id, text) {
     var el = document.getElementById(id);
     if (el) el.value = text;
@@ -3408,20 +3395,23 @@
 
   var yearly = false;
   var inControl = false;
-  var busy = false;
   var shown = false;
+  var runId = 0;
+  var missedOverride = false;
+  var st = { sales: null, missedPct: null, conv: null, missed: null };
 
   function bizKey() {
-    var sel = $("mBiz");
     var typed = ($("mBizOther") && $("mBizOther").value.trim()) || "";
-    if (sel && sel.value && sel.value !== "other") return sel.value;
-    if (typed || (sel && sel.value === "other")) return "other";
+    if (typed) return "other";
+    var sel = $("mBiz");
+    if (sel && sel.value) return sel.value;
     return "";
   }
   function bizLabel() {
-    var a = ASSUME[bizKey()] || ASSUME.other;
     var typed = $("mBizOther") && $("mBizOther").value.trim();
-    if (typed && (bizKey() === "other")) return typed;
+    if (typed) return typed;
+    var key = bizKey();
+    var a = ASSUME[key] || ASSUME.other;
     return a.label;
   }
   function monthlyRevenue() {
@@ -3432,38 +3422,47 @@
   function reduceMotion() {
     return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
+  function missedFrom(sales, conv, slip) {
+    var convR = Math.min(Math.max(conv, 0), 100) / 100;
+    var slipR = Math.min(Math.max(slip, 0), 100) / 100;
+    if (convR <= 0) return 0;
+    return (sales / convR) * slipR;
+  }
+  function writeFields() {
+    setVal("mSales", showNum(st.sales));
+    setVal("mMissedPct", showNum(st.missedPct));
+    setVal("mShare", showNum(st.conv));
+    setVal("mMissed", showNum(st.missed));
+  }
 
-  function computeFromInputs() {
+  function compute() {
     var rev = monthlyRevenue();
     var price = val("mClient");
-    var sales = val("mSales");
-    var missedPct = val("mMissedPct");
-    var conv = val("mShare");
-    var missed = val("mMissed");
     if (rev === null || price === null || price === 0) return null;
-    if (sales === null || sales === 0) sales = rev / price;
-    if (conv === null) conv = 20;
-    if (missedPct === null) missedPct = 20;
-    var convR = Math.min(conv, 100) / 100;
-    var missR = Math.min(missedPct, 100) / 100;
-    if (missed === null) {
-      var leads = convR > 0 ? sales / convR : 0;
-      missed = leads * missR;
+    if (st.sales === null) st.sales = rev / price;
+    if (st.conv === null) st.conv = 20;
+    if (st.missedPct === null) st.missedPct = 20;
+    if (!missedOverride || st.missed === null) {
+      st.missed = missedFrom(st.sales, st.conv, st.missedPct);
     }
-    var monthly = missed * convR * price;
+    var monthly;
+    if (missedOverride) {
+      var convR = Math.min(Math.max(st.conv, 0), 100) / 100;
+      monthly = st.missed * convR * price;
+    } else {
+      monthly = rev * (Math.min(Math.max(st.missedPct, 0), 100) / 100);
+    }
     return {
-      sales: sales,
-      missedPct: missedPct,
-      conv: conv,
-      missed: missed,
       monthly: monthly,
       yearly: monthly * 12,
-      price: price
+      price: price,
+      rev: rev,
+      slip: st.missedPct
     };
   }
 
   function renderResult() {
-    var out = computeFromInputs();
+    var out = compute();
     var need = $("mNeed");
     var box = $("mResult");
     if (!out) {
@@ -3473,8 +3472,16 @@
     }
     if (need) need.hidden = true;
     if (box) box.hidden = false;
+    writeFields();
     if ($("mOut")) $("mOut").textContent = money(out.monthly);
     if ($("mYear")) $("mYear").textContent = "That is about " + money(out.yearly) + " a year.";
+    if ($("mMath")) {
+      if (missedOverride) {
+        $("mMath").textContent = showNum(st.missed) + " missed leads x " + showNum(st.conv) + "% x " + money(out.price) + " = " + money(out.monthly) + ".";
+      } else {
+        $("mMath").textContent = money(out.rev) + " x " + showNum(out.slip) + "% = " + money(out.monthly) + ".";
+      }
+    }
     if ($("mTimes")) {
       var times = out.monthly / 1500;
       if (out.monthly <= 0) $("mTimes").textContent = "";
@@ -3496,111 +3503,145 @@
     if ($("mTakeControl")) $("mTakeControl").hidden = !lock;
   }
 
-  function fillComputed(values, assume) {
-    setVal("mSales", String(Math.round(values.sales * 10) / 10));
-    setVal("mMissedPct", String(assume.missed));
-    setVal("mShare", String(assume.conv));
-    var convR = assume.conv / 100;
-    var leads = convR > 0 ? values.sales / convR : 0;
-    var missed = leads * (assume.missed / 100);
-    setVal("mMissed", String(Math.round(missed * 10) / 10));
+  function fillNote() {
+    var a = ASSUME[bizKey()] || ASSUME.other;
     if ($("mAssumeNote")) {
       $("mAssumeNote").textContent =
         "We used a typical starting estimate for " + bizLabel() +
-        ": about " + assume.missed + "% of leads may slip by, and about " +
-        assume.conv + "% of leads may become sales. These are estimates, not a promise. Your results will vary.";
+        ": about " + a.missed + "% of leads may slip by, and about " +
+        a.conv + "% of leads may become sales. Slip rate and conversion rate are estimates, not a promise. Your results will vary.";
     }
   }
 
-  function typeStatus(text, cb) {
-    var el = $("mAssistStatus");
-    var assist = $("mAssist");
-    if (assist) assist.hidden = false;
-    if (!el) { cb(); return; }
-    if (reduceMotion()) { el.textContent = text; cb(); return; }
-    el.textContent = "";
-    var i = 0;
-    var timer = setInterval(function () {
-      i += 1;
-      el.textContent = text.slice(0, i);
-      if (i >= text.length) { clearInterval(timer); setTimeout(cb, 280); }
-    }, 22);
+  function finishRun(my) {
+    if (my !== runId) return;
+    var assume = ASSUME[bizKey()] || ASSUME.other;
+    var rev = monthlyRevenue();
+    var price = val("mClient");
+    st.sales = rev / price;
+    st.missedPct = assume.missed;
+    st.conv = assume.conv;
+    missedOverride = false;
+    st.missed = missedFrom(st.sales, st.conv, st.missedPct);
+    fillNote();
+    if ($("mAssumptions")) $("mAssumptions").hidden = false;
+    if ($("mAssistStatus")) $("mAssistStatus").textContent = "Done. Here is the money you may be leaving on the table.";
+    if ($("mSkip")) $("mSkip").hidden = true;
+    setAssumptionsLocked(true);
+    inControl = false;
+    renderResult();
+    shown = true;
+    var result = $("mResult");
+    if (result && result.scrollIntoView) {
+      try { result.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "nearest" }); } catch (e) {}
+    }
   }
 
   function runAssistant() {
-    if (busy) return;
     var key = bizKey();
     var rev = monthlyRevenue();
     var price = val("mClient");
-    if (!key) { if ($("mBiz")) $("mBiz").focus(); return; }
+    if (!key) { if ($("mBiz") && !(($("mBizOther") && $("mBizOther").value.trim()))) $("mBiz").focus(); return; }
     if (rev === null || rev === 0) { if ($("mRevenue")) $("mRevenue").focus(); return; }
     if (price === null || price === 0) { if ($("mClient")) $("mClient").focus(); return; }
-    var assume = ASSUME[key] || ASSUME.other;
-    var sales = rev / price;
-    var values = { sales: sales };
-    busy = true;
+
+    var my = ++runId;
     shown = false;
     inControl = false;
+    missedOverride = false;
     setAssumptionsLocked(true);
     if ($("mAssumptions")) $("mAssumptions").hidden = true;
     if ($("mResult")) $("mResult").hidden = true;
     if ($("mNeed")) $("mNeed").hidden = true;
     if ($("mAssist")) $("mAssist").hidden = false;
     if ($("mAssistStatus")) $("mAssistStatus").textContent = "";
+    if ($("mSkip")) $("mSkip").hidden = false;
 
-    function done() {
-      fillComputed(values, assume);
-      if ($("mAssumptions")) $("mAssumptions").hidden = false;
-      if ($("mAssistStatus")) $("mAssistStatus").textContent = "Done. Here is the money you may be leaving on the table.";
-      renderResult();
-      shown = true;
-      busy = false;
-      var result = $("mResult");
-      if (result && result.scrollIntoView) {
-        try { result.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "nearest" }); } catch (e) {}
-      }
+    var assume = ASSUME[key] || ASSUME.other;
+    var sales = rev / price;
+
+    function after(ms, fn) {
+      if (reduceMotion()) { fn(); return; }
+      setTimeout(function () { if (my === runId) fn(); }, ms);
     }
 
-    if (reduceMotion()) { done(); return; }
+    if (reduceMotion()) { finishRun(my); return; }
 
-    typeStatus("Figuring your sales per month...", function () {
-      setVal("mSales", String(Math.round(sales * 10) / 10));
+    if ($("mAssistStatus")) $("mAssistStatus").textContent = "Figuring your sales per month...";
+    after(100, function () {
+      st.sales = sales;
+      setVal("mSales", showNum(sales));
       if ($("mAssumptions")) $("mAssumptions").hidden = false;
-      typeStatus("Checking how many leads slip by...", function () {
-        setVal("mMissedPct", String(assume.missed));
-        var convR = assume.conv / 100;
-        var leads = convR > 0 ? sales / convR : 0;
-        setVal("mMissed", String(Math.round(leads * (assume.missed / 100) * 10) / 10));
-        typeStatus("Using a typical reply and close estimate for " + bizLabel() + "...", function () {
-          setVal("mShare", String(assume.conv));
-          done();
+      if ($("mAssistStatus")) $("mAssistStatus").textContent = "Checking how many leads slip by...";
+      after(100, function () {
+        st.missedPct = assume.missed;
+        st.missed = missedFrom(sales, assume.conv, assume.missed);
+        setVal("mMissedPct", showNum(st.missedPct));
+        setVal("mMissed", showNum(st.missed));
+        if ($("mAssistStatus")) $("mAssistStatus").textContent = "Using a typical reply and close estimate for " + bizLabel() + "...";
+        after(100, function () {
+          st.conv = assume.conv;
+          setVal("mShare", showNum(st.conv));
+          finishRun(my);
         });
       });
     });
   }
 
-  function onAssumeInput() {
+  function skipRun() {
+    finishRun(++runId);
+  }
+
+  function onAssumeInput(ev) {
     if (!shown || !inControl) return;
+    var id = ev.target && ev.target.id;
+    var v;
+    if (id === "mMissed") {
+      v = val("mMissed");
+      if (v === null) return;
+      missedOverride = true;
+      st.missed = v;
+    } else {
+      missedOverride = false;
+      if (id === "mSales") {
+        v = val("mSales");
+        if (v === null) return;
+        st.sales = v;
+      } else if (id === "mMissedPct") {
+        v = val("mMissedPct");
+        if (v === null) return;
+        st.missedPct = v;
+      } else if (id === "mShare") {
+        v = val("mShare");
+        if (v === null) return;
+        st.conv = v;
+      }
+      st.missed = missedFrom(st.sales, st.conv, st.missedPct);
+      setVal("mMissed", showNum(st.missed));
+    }
     renderResult();
   }
 
+  function onPeriod(isYearly) {
+    yearly = isYearly;
+    $("mRevMonth").setAttribute("aria-pressed", isYearly ? "false" : "true");
+    $("mRevYear").setAttribute("aria-pressed", isYearly ? "true" : "false");
+    if ($("mRevenueLabel")) $("mRevenueLabel").textContent = isYearly ? "Your average yearly revenue" : "Your average monthly revenue";
+    if ($("mRevHint")) $("mRevHint").hidden = !isYearly;
+    if (shown) runAssistant();
+    else {
+      if ($("mResult")) $("mResult").hidden = true;
+      if ($("mAssumptions")) $("mAssumptions").hidden = true;
+      if ($("mNeed")) $("mNeed").hidden = false;
+    }
+  }
+
   if ($("mRevMonth") && $("mRevYear")) {
-    $("mRevMonth").addEventListener("click", function () {
-      yearly = false;
-      $("mRevMonth").setAttribute("aria-pressed", "true");
-      $("mRevYear").setAttribute("aria-pressed", "false");
-      if ($("mRevenueLabel")) $("mRevenueLabel").textContent = "Your average monthly revenue";
-      if ($("mRevHint")) $("mRevHint").hidden = true;
-    });
-    $("mRevYear").addEventListener("click", function () {
-      yearly = true;
-      $("mRevMonth").setAttribute("aria-pressed", "false");
-      $("mRevYear").setAttribute("aria-pressed", "true");
-      if ($("mRevenueLabel")) $("mRevenueLabel").textContent = "Your average yearly revenue";
-      if ($("mRevHint")) $("mRevHint").hidden = false;
-    });
+    $("mRevMonth").addEventListener("click", function () { onPeriod(false); });
+    $("mRevYear").addEventListener("click", function () { onPeriod(true); });
   }
   if ($("seeLoss")) $("seeLoss").addEventListener("click", runAssistant);
+  if ($("mSkip")) $("mSkip").addEventListener("click", skipRun);
   if ($("mTakeControl")) $("mTakeControl").addEventListener("click", function () {
     inControl = true;
     setAssumptionsLocked(false);
@@ -3610,24 +3651,26 @@
     var el = $(id);
     if (el) el.addEventListener("input", onAssumeInput);
   });
+  if ($("mBiz")) {
+    $("mBiz").addEventListener("change", function () {
+      if ($("mBiz").value && $("mBiz").value !== "other" && $("mBizOther")) $("mBizOther").value = "";
+    });
+  }
 
-  // plan buttons prefill the form
   document.querySelectorAll("a[data-plan]").forEach(function (a) {
     a.addEventListener("click", function () { var sel = document.getElementById("pvPlan"); if (!sel) return; var want = a.getAttribute("data-plan"); for (var i = 0; i < sel.options.length; i++) { if (sel.options[i].text === want) { sel.selectedIndex = i; break; } } });
   });
-  // PREVIEW form: validates and shows the next steps; sends nothing
   var f = document.getElementById("pvForm");
   if (f) f.addEventListener("submit", function (e) {
     e.preventDefault();
-    var st = document.getElementById("pvStatus");
+    var stt = document.getElementById("pvStatus");
     var need = ["pvName", "pvEmail", "pvBiz", "pvGoal"];
-    for (var i = 0; i < need.length; i++) { var el = document.getElementById(need[i]); if (!el.value.trim()) { st.className = "status-msg err"; st.textContent = "Please fill in the starred fields."; el.focus(); return; } }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(document.getElementById("pvEmail").value.trim())) { st.className = "status-msg err"; st.textContent = "Please check your email address."; return; }
+    for (var i = 0; i < need.length; i++) { var el = document.getElementById(need[i]); if (!el.value.trim()) { stt.className = "status-msg err"; stt.textContent = "Please fill in the starred fields."; el.focus(); return; } }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(document.getElementById("pvEmail").value.trim())) { stt.className = "status-msg err"; stt.textContent = "Please check your email address."; return; }
     f.hidden = true; document.getElementById("pvThanks").classList.add("show");
   });
 })();
 
-/* Load only the visible demo video; never autoplay. */
 (function () {
   var mq = window.matchMedia("(max-width: 768px)");
   function syncDemo() {
