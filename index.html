@@ -335,6 +335,22 @@
       min-height: 46px;
     }
     .field textarea { min-height: 96px; resize: vertical; }
+    .sw-consent-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .sw-consent-label input[type="checkbox"] {
+      width: auto;
+      min-height: auto;
+      margin: 2px 0 0;
+      flex: 0 0 auto;
+    }
     .form-lede { margin: 0 0 18px !important; }
     .form-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
     .status-msg { font-size: 14px; color: var(--muted); }
@@ -934,6 +950,11 @@
   .sw-msg{margin:6px 0;padding:8px 11px;border-radius:12px;max-width:85%;white-space:pre-wrap;word-wrap:break-word}
   .sw-bot{background:#fff;border:1px solid #e5e5ef;color:#1A1200}
   .sw-me{background:linear-gradient(180deg,#F6D25A,#E09010);color:#1A1200;margin-left:auto}
+  .sw-fail-box{margin:4px 0 10px;padding:10px 11px;border-radius:12px;background:#fff;border:1px solid #e5e5ef;display:flex;flex-direction:column;gap:8px;max-width:85%}
+  .sw-fail-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .sw-fail-btn{border:1px solid #E09010;background:#fff;color:#1A1200;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+  .sw-fail-btn:hover{background:#FDF3DC}
+  .sw-fail-link{font-size:13px;font-weight:700;color:#1A1200;text-decoration:underline}
   #sw-chat-form{display:flex;align-items:center;border-top:1px solid #eee;padding-left:6px;gap:2px}
   #sw-chat-input{flex:1;border:0;padding:12px 8px;font:inherit;outline:none;min-width:0;color:#1A1200;background:#fff}
   #sw-chat-send{border:0;background:linear-gradient(180deg,#F6D25A,#E09010);color:#1A1200;padding:0 16px;cursor:pointer;font-weight:700}
@@ -1172,6 +1193,10 @@
       <div class="field">
         <label for="phone">Phone <span style="text-transform:none;letter-spacing:0;font-weight:500;">(optional)</span></label>
         <input type="tel" id="phone" name="phone" autocomplete="tel" maxlength="40">
+        <label class="sw-consent-label" for="smsConsent">
+          <input type="checkbox" id="smsConsent" name="smsConsent">
+          <span>By sharing your number, you agree to get texts about your request. Msg and data rates may apply. Reply STOP to opt out.</span>
+        </label>
       </div>
       <div class="field">
         <label for="business">Business <span class="req">*</span></label>
@@ -1321,6 +1346,60 @@
       }
       return null;
     }
+    var ATTR_KEY = "sw_attr";
+    // Attribution survives the visit (sessionStorage), not across visits
+    // (never localStorage), and is captured once per session on first load
+    // so a later internal link click doesn't overwrite the original source.
+    function captureAttribution() {
+      try { if (sessionStorage.getItem(ATTR_KEY)) return; } catch (e) {}
+      var q = null;
+      try { q = new URLSearchParams(location.search); } catch (e) {}
+      function qv(k) { try { return (q && q.get(k)) || ""; } catch (e) { return ""; } }
+      var referrer = "";
+      try {
+        if (document.referrer) {
+          var u = new URL(document.referrer);
+          if (u.hostname !== location.hostname) referrer = u.hostname;
+        }
+      } catch (e) {}
+      var attr = {
+        utm_source: qv("utm_source"),
+        utm_medium: qv("utm_medium"),
+        utm_campaign: qv("utm_campaign"),
+        utm_content: qv("utm_content"),
+        utm_term: qv("utm_term"),
+        landingPath: location.pathname + (location.search || ""),
+        referrer: referrer
+      };
+      try { sessionStorage.setItem(ATTR_KEY, JSON.stringify(attr)); } catch (e) {}
+    }
+    captureAttribution();
+    function getAttribution() {
+      try {
+        var raw = sessionStorage.getItem(ATTR_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {};
+    }
+    function scrubSensitive(s) {
+      s = String(s || "");
+      s = s.replace(/\b(?:\d[ -]*){13,19}\b/g, "[redacted]"); // card-number-like digit runs
+      s = s.replace(/\b(password|passcode|pwd)\s*[:=]?\s*\S+/gi, "$1 [redacted]");
+      return s;
+    }
+    function buildSummary() {
+      var ctx = (window.SuperWhoLive && window.SuperWhoLive.getContext) ? window.SuperWhoLive.getContext() : {};
+      var parts = [];
+      if (ctx.lineOfWork) parts.push("Line of work: " + ctx.lineOfWork);
+      if (ctx.painPoint) parts.push("Toughest part: " + ctx.painPoint);
+      if (ctx.ifFixed) parts.push("Wish if fixed: " + ctx.ifFixed);
+      if (ctx.visitorMessages && ctx.visitorMessages.length) {
+        parts.push("Last messages: " + ctx.visitorMessages.join(" | "));
+      }
+      var summary = scrubSensitive(parts.join(" | "));
+      if (summary.length > 1200) summary = summary.slice(0, 1197).replace(/\s+\S*$/, "") + "...";
+      return summary;
+    }
     var form = document.getElementById("helpForm");
     var statusEl = document.getElementById("formStatus");
     var submitBtn = document.getElementById("submitBtn");
@@ -1398,14 +1477,31 @@
       submitBtn.textContent = "Sending…";
       statusEl.textContent = "";
       statusEl.className = "status-msg";
+      var consentEl = document.getElementById("smsConsent");
+      var consentChecked = !!(consentEl && consentEl.checked);
+      var smsLine;
+      if (phone && consentChecked) smsLine = "SMS CONSENT: yes (" + new Date().toISOString() + ")";
+      else if (phone) smsLine = "NO SMS CONSENT: do not text, email only.";
+      else smsLine = "SMS CONSENT: n/a (no phone given)";
+      var attr = getAttribution();
+      var sourceParts = [attr.utm_source, attr.utm_medium, attr.utm_campaign, attr.utm_content].filter(Boolean);
+      var sourceLine = sourceParts.length ? sourceParts.join(" / ") : "(none)";
+      var landingPath = attr.landingPath || "(unknown)";
+      var referrerLine = attr.referrer || "(direct/none)";
+      var summary = buildSummary();
       var lines = [
         "Get your Who request from the SuperWho home page",
         "Name: " + name,
         "Email: " + email,
         "Phone: " + (phone || "(not given)"),
+        smsLine,
         "Business: " + business,
         "In the weeds: " + choice,
-        "Need: " + need
+        "Need: " + need,
+        "Source: " + sourceLine,
+        "Landing path: " + landingPath,
+        "Referrer: " + referrerLine,
+        "Summary: " + (summary || "(no chat context)")
       ];
       var testSend = isPreviewTest();
       if (testSend) lines.unshift("TEST SUBMISSION: do not contact. For verification only.");
@@ -1420,9 +1516,8 @@
         submitBtn.textContent = "Confirm & Submit";
         form.hidden = true;
         receipt.hidden = false;
-        var rid = res && res.id ? " (" + res.id + ")" : "";
-        var testNote = res && res.test ? " This was logged as a test, so it did not send an alert." : "";
-        receiptText.textContent = "We received your request" + rid + ", and Jim’s team was alerted right away." + testNote;
+        var testNote = res && res.test ? " This was logged as a test, so no alert was sent." : "";
+        receiptText.textContent = "We got your request. Grace, one of Jim's SuperWho AI team members, will follow up." + testNote;
       }).catch(function () {
         submitBtn.disabled = false;
         submitBtn.textContent = "Confirm & Submit";
@@ -1466,6 +1561,7 @@
   var lineOfWork = "";
   var painPoint = "";
   var ifFixed = "";
+  var visitorMessages = []; // last visitor chat turns, for the Get your Who summary
   var liveActive = false;
   var speakIdleCbs = [];
   var speakPending = false;
@@ -1958,7 +2054,7 @@
   }
 
 
-  var MINI_HINT = logic.MINI_HINT || "Rules: talk like a warm, caring person, not a computer or AI; contractions; short sentences; one question at a time; never say \"virtual assistant\"; no promised results or endorsements; no em dashes; ask line of work first, then the toughest part, then what would change if it got fixed; after that, demo a full SuperWho dashboard and team (not only a page) tailored to their work and pain; savings can be tens or hundreds of thousands without giving prices or telling them to fire their team; they oversee a team of SuperWhos; end with one question and Get your Who; SuperWho is a mission and a way of life, not a tool or product; tags [[card:whos]] [[card:tenx]] [[card:mission]] or [[form|name=|business=|need=|email=|phone=|weeds=Lead gen]] when ready. Visitor: ";
+  var MINI_HINT = logic.MINI_HINT || "Rules: talk like a warm, caring person; contractions; short sentences; one question at a time; you are an AI and say so plainly when asked, never claim to be a person; never say \"virtual assistant\"; no promised results or endorsements; no em dashes; ask line of work first, then the toughest part, then what would change if it got fixed; after that, demo a full SuperWho dashboard and team (not only a page) tailored to their work and pain; savings can be tens or hundreds of thousands without giving prices or telling them to fire their team; they oversee a team of SuperWhos; end with one question and Get your Who; SuperWho is a mission and a way of life, not a tool or product; tags [[card:whos]] [[card:tenx]] [[card:mission]] or [[form|name=|business=|need=|email=|phone=|weeds=Lead gen]] when ready. Visitor: ";
   var PREVIEW_HINT = logic.PREVIEW_HINT || MINI_HINT;
   var protocolSent = false;
   var formOffered = false;
@@ -2163,14 +2259,88 @@
   function resumeListening() {
     if (liveActive) whenSpeakIdle(function () { tryStartMic(); });
   }
+
+  // Server allows up to 4,000 chars; we cap client-side with headroom so a
+  // last-second prompt-text tweak never trips the server limit again.
+  var OUTBOUND_CAP = 3800;
+
+  // Shrinks the visitor's own quoted answers (never drops them outright) so
+  // the assembled prompt fits under OUTBOUND_CAP. Quoted spans are the
+  // variable-length parts of workReflectionPrompt/painAckPrompt/demoPrompt;
+  // everything else is fixed instruction text we don't want to mangle.
+  function capOutbound(str, maxLen) {
+    str = String(str || "");
+    if (str.length <= maxLen) return str;
+    var over = (str.length - maxLen) + 3; // +3 reserves room for an ellipsis
+    var spans = [];
+    var re = /"([^"]*)"/g, m;
+    while ((m = re.exec(str))) spans.push({ start: m.index, end: m.index + m[0].length, inner: m[1] });
+    if (!spans.length) return str.slice(0, Math.max(0, maxLen - 3)) + "...";
+    spans.sort(function (a, b) { return b.inner.length - a.inner.length; });
+    var remaining = over;
+    var shrink = {};
+    var minKeep = 20; // always keep real content from each quoted answer
+    for (var i = 0; i < spans.length && remaining > 0; i++) {
+      var s = spans[i];
+      var avail = Math.max(0, s.inner.length - minKeep);
+      var take = Math.min(avail, remaining);
+      if (take <= 0) continue;
+      shrink[s.start] = take;
+      remaining -= take;
+    }
+    spans.sort(function (a, b) { return a.start - b.start; });
+    var out = "", cursor = 0;
+    spans.forEach(function (s) {
+      out += str.slice(cursor, s.start);
+      var inner = s.inner;
+      var take = shrink[s.start] || 0;
+      if (take > 0) {
+        var keep = Math.max(0, inner.length - take);
+        inner = inner.slice(0, keep).replace(/\s+\S*$/, "") + "...";
+      }
+      out += "\"" + inner + "\"";
+      cursor = s.end;
+    });
+    out += str.slice(cursor);
+    if (out.length > maxLen) out = out.slice(0, Math.max(0, maxLen - 3)) + "..."; // safety net
+    return out;
+  }
+
+  function track(eventName) {
+    // The receiver (Apps Script) only accepts a fixed set of event names and
+    // returns {ok:false,error:"bad event"} for anything else (verified
+    // directly against the live endpoint). tap_request is the only name this
+    // flow uses; new chat_* names are intentionally not sent.
+    if (typeof window.swTrack !== "function") return;
+    try { window.swTrack(eventName); } catch (err) {}
+  }
+
+  function guessFallbackNeed() {
+    return slots.need || clipText(ifFixed || painPoint || lineOfWork, 400);
+  }
+  function openFallbackForm() {
+    track("tap_request");
+    applyForm({
+      name: slots.name,
+      email: slots.email,
+      phone: slots.phone,
+      business: slots.business || (lineOfWork ? clipText(lineOfWork, 80) : ""),
+      need: guessFallbackNeed(),
+      weeds: slots.weeds
+    });
+  }
+
   function sendMessage(msg) {
     msg = (msg || "").trim();
     if (!msg || busy) return;
     stopListening({ silent: true });
     busy = true; syncOrb(); input.value = ""; add(msg, "me");
+    visitorMessages.push(clipText(msg, 300));
+    if (visitorMessages.length > 4) visitorMessages = visitorMessages.slice(-4);
     harvest(msg);
     maybeCardsFromText(msg);
     var pending = add("…", "bot");
+    var rawVisitorMsg = msg;
     var outbound = msg;
     if (talkStage === 1) {
       lineOfWork = msg;
@@ -2195,24 +2365,149 @@
       if ((prefix.length + msg.length) <= 1000) outbound = prefix + msg;
       protocolSent = true;
     }
-    fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: outbound, sessionId: sid }) })
-      .then(function (r) { return r.json().catch(function () { return {}; }); })
-      .then(function (j) {
-        var reply = applyReply(j.reply || "Sorry, something went wrong. Please try again.");
-        setMsg(pending, reply);
-        harvest(reply);
-        maybeCardsFromText(msg + " " + reply);
-        maybeOfferForm(false);
-        speak(reply, { panels: pendingPanels });
-        resumeListening();
-      })
-      .catch(function () {
-        var reply = "Sorry, I couldn't connect. Please try again later.";
-        setMsg(pending, reply);
-        speak(reply);
-        resumeListening();
-      })
-      .then(function () { busy = false; syncOrb(); });
+    outbound = capOutbound(outbound, OUTBOUND_CAP);
+    var currentOutbound = outbound;
+    var sawTooLong = false;
+    var failCount = 0;
+    var retryTimer = null;
+    var failBox = null;
+
+    function clearRetryTimer() {
+      if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+    }
+    function removeFailBox() {
+      if (failBox && failBox.parentNode) failBox.parentNode.removeChild(failBox);
+      failBox = null;
+    }
+    function finishBusy() { busy = false; syncOrb(); }
+
+    function finishOk(replyText) {
+      clearRetryTimer();
+      removeFailBox();
+      var cleanReply = applyReply(replyText || "Sorry, something went wrong. Please try again.");
+      setMsg(pending, cleanReply);
+      harvest(cleanReply);
+      maybeCardsFromText(msg + " " + cleanReply);
+      maybeOfferForm(false);
+      speak(cleanReply, { panels: pendingPanels });
+      resumeListening();
+      finishBusy();
+    }
+
+    function postOnce(text) {
+      return fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: text, sessionId: sid }) })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            return { status: r.status, ok: r.ok, body: j };
+          });
+        });
+    }
+
+    function buildFailBtn(label, onClick) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "sw-fail-btn";
+      b.textContent = label;
+      b.addEventListener("click", onClick);
+      return b;
+    }
+
+    function showRetryOnly(message) {
+      removeFailBox();
+      setMsg(pending, message);
+      failBox = document.createElement("div");
+      failBox.className = "sw-fail-box";
+      var actions = document.createElement("div");
+      actions.className = "sw-fail-actions";
+      actions.appendChild(buildFailBtn("Try again", function () {
+        clearRetryTimer();
+        removeFailBox();
+        setMsg(pending, "…");
+        attempt(currentOutbound);
+      }));
+      failBox.appendChild(actions);
+      pending.parentNode.insertBefore(failBox, pending.nextSibling);
+      if (log) log.scrollTop = log.scrollHeight;
+    }
+
+    function showThreeChoice(message) {
+      clearRetryTimer();
+      removeFailBox();
+      setMsg(pending, message);
+      failBox = document.createElement("div");
+      failBox.className = "sw-fail-box";
+      var actions = document.createElement("div");
+      actions.className = "sw-fail-actions";
+      actions.appendChild(buildFailBtn("Try again", function () {
+        removeFailBox();
+        setMsg(pending, "…");
+        attempt(currentOutbound);
+      }));
+      actions.appendChild(buildFailBtn("Send us your request instead", function () {
+        openFallbackForm();
+      }));
+      var mail = document.createElement("a");
+      mail.className = "sw-fail-link";
+      mail.href = "mailto:team@superwho.io";
+      mail.textContent = "Email us: team@superwho.io";
+      failBox.appendChild(actions);
+      failBox.appendChild(mail);
+      pending.parentNode.insertBefore(failBox, pending.nextSibling);
+      if (log) log.scrollTop = log.scrollHeight;
+      finishBusy();
+    }
+
+    function failureText(body) {
+      // The server's own apology (with the email fallback line) rides in the
+      // reply field even on an error response; show it as-is when present.
+      if (body && body.reply) return body.reply;
+      return "Sorry, I can't chat right now. Please try again in a few minutes, or email team@superwho.io and our team will get back to you.";
+    }
+
+    function handleFailure(status, body, isNetworkError) {
+      failCount += 1;
+      var text = failureText(body);
+      if (failCount >= 2) {
+        showThreeChoice(text);
+        return;
+      }
+      showRetryOnly(text);
+      busy = false; syncOrb(); // let the visitor type elsewhere while we wait/retry
+      var autoRetry = isNetworkError || status === 502 || status === 503 || status === 504;
+      if (autoRetry) {
+        retryTimer = setTimeout(function () {
+          retryTimer = null;
+          removeFailBox();
+          setMsg(pending, "Trying again…");
+          busy = true; syncOrb();
+          attempt(currentOutbound);
+        }, 2000);
+      }
+    }
+
+    function attempt(text) {
+      busy = true; syncOrb();
+      postOnce(text).then(function (res) {
+        if (res.status === 400 && res.body && res.body.error === "message_too_long" && !sawTooLong) {
+          // Silent, one-time, no visible error: resend with just the
+          // visitor's own words plus a one-line context instead of the full
+          // multi-stage prompt that tripped the limit.
+          sawTooLong = true;
+          currentOutbound = capOutbound("Context: continuing the SuperWho intro chat. Visitor: " + rawVisitorMsg, OUTBOUND_CAP);
+          attempt(currentOutbound);
+          return;
+        }
+        if (res.ok) {
+          finishOk(res.body && res.body.reply);
+          return;
+        }
+        handleFailure(res.status, res.body, false);
+      }).catch(function () {
+        handleFailure(null, null, true);
+      });
+    }
+
+    attempt(currentOutbound);
   }
 
   if (!canSpeak()) voiceBtn.hidden = true;
@@ -2398,7 +2693,21 @@
       tryStartMic();
     }
   }
-  window.SuperWhoLive = { startTalk: startTalk, setActive: function (on) { liveActive = !!on; }, showCard: showInfoCard, offerForm: function (data) { if (data) applyForm(data); else maybeOfferForm(true); } };
+  window.SuperWhoLive = {
+    startTalk: startTalk,
+    setActive: function (on) { liveActive = !!on; },
+    showCard: showInfoCard,
+    offerForm: function (data) { if (data) applyForm(data); else maybeOfferForm(true); },
+    // Read-only snapshot for the Get your Who form's attribution/summary build.
+    getContext: function () {
+      return {
+        lineOfWork: lineOfWork,
+        painPoint: painPoint,
+        ifFixed: ifFixed,
+        visitorMessages: visitorMessages.slice(-4)
+      };
+    }
+  };
   if (liveTalk) liveTalk.addEventListener("click", function (e) {
     e.preventDefault();
     startTalk();
