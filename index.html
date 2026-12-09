@@ -957,6 +957,67 @@
     }
   }
 
+
+    /* ===== DRAFT ADDITIONS: real work, start here, who you work with ===== */
+    .sw-lede { color: var(--muted); font-size: 17px; line-height: 1.55; margin: 0 0 20px; }
+    .sw-grid { display: grid; gap: 16px; }
+    .sw-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px 22px; }
+    .sw-card .sw-tag { display: inline-block; font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
+    .sw-card h3 { font-family: var(--serif); font-size: 25px; font-weight: 600; line-height: 1.15; margin: 0 0 8px; color: #F8F4EC; }
+    .sw-card p { margin: 0 0 8px; color: var(--muted); font-size: 16.5px; line-height: 1.55; }
+    .sw-card p:last-child { margin-bottom: 0; }
+    .sw-card .sw-note { font-size: 14px; color: #9FB2CB; }
+    .sw-price { font-family: var(--serif); font-size: 40px; font-weight: 700; color: var(--gold); line-height: 1; margin: 4px 0 6px; }
+    .sw-price small { font-family: var(--sans); font-size: 15px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+    .sw-list { margin: 0 0 14px; padding: 0; list-style: none; display: grid; gap: 6px; }
+    .sw-list li { color: var(--muted); font-size: 16.5px; padding-left: 20px; position: relative; }
+    .sw-list li::before { content: ""; position: absolute; left: 2px; top: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+    .sw-save { display: inline-block; background: rgba(240,192,64,0.14); border: 1px solid rgba(240,192,64,0.45); color: #F8E7A8; border-radius: 999px; padding: 4px 12px; font-size: 14.5px; font-weight: 600; margin: 0 0 12px; }
+    .sw-cta-row { margin-top: 14px; }
+    /* QC fix 1: beat `.block p` and `.sw-card p` so prices are big and gold */
+    .sw-card p.sw-price { font-family: var(--serif); font-size: 40px; font-weight: 700; color: var(--gold); line-height: 1; }
+    .sw-card p.sw-save { color: #F8E7A8; font-size: 14.5px; font-weight: 600; }
+    .sw-card p.sw-price-label { font-family: var(--mono); font-size: 12px; letter-spacing: 0.05em; color: var(--gold); margin: 6px 0 4px; }
+    .sw-card p.sw-price-label + p.sw-price { margin-top: 0; }
+    /* QC fix 5: tap targets at least 44px (live elements) */
+    #liveDemoTalk.live-demo-hint, #liveTypeToggle.live-type-toggle { min-height: 44px; padding-top: 10px; padding-bottom: 10px; box-sizing: border-box; }
+    #liveDemoTalk.live-demo-hint { display: inline-flex; align-items: center; justify-content: center; }
+    #liveTypeToggle.live-type-toggle { display: flex; align-items: center; justify-content: center; width: fit-content; }
+    .foot a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
+    /* QC fix 6: on phones move the chat orb to the bottom right and shrink it so it does not cover the new cards */
+    @media (max-width: 768px) {
+      #sw-chat-btn {
+        top: auto;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        right: 8px;
+        width: 64px;
+        height: 64px;
+      }
+      #sw-chat-btn .sw-orb,
+      #sw-chat-btn #sw-brain-fab { width: 64px; height: 64px; }
+      #sw-chat-btn .sw-brain-fallback { left: 12px; top: 10px; width: 40px; height: 44px; }
+    }
+    /* QC improvement 7 (recheck): 2-column grids inside the same 720px column as the older sections, so headings line up */
+    @media (min-width: 900px) {
+      .sw-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    }
+    /* QC recheck item 6: on phones keep all body text left of the 64px chat orb (orb left edge is 318px at 390) */
+    @media (max-width: 768px) {
+      .below-inner, .foot {
+        padding-right: 72px;
+      }
+    }
+    /* Round 3 item: keep the savings pill on one line on phones */
+    @media (max-width: 768px) { .sw-card p.sw-save { white-space: nowrap; font-size: 13px; padding-left: 10px; padding-right: 10px; } }
+    .sw-quote { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: var(--radius); padding: 22px 24px; margin: 0 0 16px; }
+    .sw-quote blockquote { margin: 0 0 10px; font-family: var(--serif); font-size: 25px; line-height: 1.3; color: #F8F4EC; }
+    .sw-quote cite { font-style: normal; font-size: 15px; color: var(--muted); }
+    .sw-end { text-align: center; padding: 44px 0 22px; border-top: 1px solid var(--line); }
+    .sw-end p { color: var(--muted); font-size: 17px; margin: 0 0 16px; }
+    .sw-preview-ribbon { position: fixed; z-index: 99999; left: 0; right: 0; top: 0; background: #F0C040; color: #1A1200; font: 600 12.5px/1.3 "IBM Plex Mono", monospace; text-align: center; padding: 7px 10px; letter-spacing: .02em; }
+    .sw-review-slot { border: 2px dashed #F0C040; border-radius: 18px; padding: 14px; margin: 0 0 16px; }
+    .sw-review-slot .sw-tag { color: #F0C040; }
+    /* ===== end draft additions ===== */
   </style>
 </head>
 <body>
@@ -1000,7 +1061,7 @@
     <div class="below-inner">
       <section class="block" id="what">
         <h2>The mission</h2>
-        <p>SuperWho is a new way to live and work: get out of the weeds, and back to the work you believe God is calling you to. FireSnatchers stands beside people doing kingdom work, so that work can grow.</p>
+        <p>SuperWho is a new way to live and work: get out of the weeds, and back to the work you believe God is calling you to.</p>
       </section>
       <section class="block" id="how">
         <h2>How you begin</h2>
@@ -1009,6 +1070,85 @@
           <li><b>2</b> <span>Talk with us, or tap Get your Who.</span></li>
           <li><b>3</b> <span>We stand beside you, with a Who for the Hows.</span></li>
         </ol>
+      </section>
+
+      <section class="block" id="real-work">
+        <h2>Real work from our team</h2>
+        <p class="sw-lede">Here is what we have built so far. These show the work. They are not promises of results.</p>
+        <div class="sw-grid">
+        <article class="sw-card">
+          <p class="sw-tag">Demo built for a lawn care company</p>
+          <h3>From an audio message to a drafted bid</h3>
+          <p>A crew member sends a photo and a short audio message from the job. The page drafts the bid. The owner taps once to approve it.</p>
+          <p class="sw-note">This is a demo with example jobs and sample numbers. It has not been used on a real job yet.</p>
+        </article>
+        <article class="sw-card">
+          <p class="sw-tag">Built for a pastor and podcast host</p>
+          <h3>2027 guests, lined up</h3>
+          <p>One private page for his podcast season. He tells us the guests on his heart. We line up the invites, the scheduling and the reminders, and bring him only the yes or no.</p>
+          <p class="sw-note">His page is private.</p>
+        </article>
+        <article class="sw-card">
+          <p class="sw-tag">Built for a coaching community</p>
+          <h3>A classroom that is set up and ready</h3>
+          <p>Our team built the classroom for a coaching community: 5 courses and about 27 lessons, organized so members can find them.</p>
+          <p class="sw-note">The community owner reviews the work with us.</p>
+        </article>
+        <article class="sw-card">
+          <p class="sw-tag">Built for a nonprofit ministry</p>
+          <h3>A whole website, rebuilt</h3>
+          <p>New photos, real stories and working give buttons. After the owner walked through it, 42 fixes went live.</p>
+          <p class="sw-note">We never share a client name or private details without their yes.</p>
+        </article>
+        </div>
+      </section>
+
+      <!-- TESTIMONIALS SPOT: hidden until real, consented quotes exist. -->
+
+      <section class="block" id="start-here">
+        <h2>Start here</h2>
+        <p class="sw-lede">Start with a founding page. Keep and Grow is there after your page is live.</p>
+        <div class="sw-grid">
+          <article class="sw-card">
+            <p class="sw-tag">Founding page</p>
+            <h3>Your own page, built by our team</h3>
+            <p class="sw-price-label">Founding price:</p>
+            <p class="sw-price">$49.97<small>one time</small></p>
+            <p class="sw-save">Founding members save $450</p>
+            <ul class="sw-list">
+              <li>You send 3 to 5 photos and tell us what you do.</li>
+              <li>We build your page, with a link to share and a button so customers can reach you.</li>
+              <li>One round of changes is included.</li>
+              <li>Your page stays live for 30 days, and you get a copy to keep.</li>
+              <li>If you are not happy after your round of changes, you get a full refund.</li>
+            </ul>
+            <p class="sw-note">Regular price: $499.97 after the founding spots fill. Only 10 founding spots.</p>
+            <p class="sw-cta-row"><a class="btn" href="https://square.link/u/bxO9vnDd">Get my founding page</a></p>
+          </article>
+          <article class="sw-card">
+            <p class="sw-tag">After your page is live</p>
+            <h3>Keep and Grow</h3>
+            <p class="sw-price">$97<small>a month</small></p>
+            <ul class="sw-list">
+              <li>We keep your page live.</li>
+              <li>We make 2 small updates.</li>
+              <li>We make 4 posts a month.</li>
+              <li>We tell you when customers reach out.</li>
+            </ul>
+            <p class="sw-note">Month to month. You say yes first. Nothing starts on its own.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="block" id="who-you-work-with">
+        <h2>Who you work with</h2>
+        <p class="sw-lede">SuperWho is a team of AI agents that Jim Graham built on his own business systems. Jim spent 12 years as a bank vice president and commercial lender, and 11 years as an Army officer in operations and logistics.</p>
+        <p class="sw-lede">Grace is one of our agents. She is AI, and she always says so. Jim and his team check what we send.</p>
+      </section>
+
+      <section class="sw-end" aria-label="Get started">
+        <p>Tell us what is on your plate. We will show you what your Who can take.</p>
+        <a class="btn" href="#liveDemo" id="endCta">Get your Who</a>
       </section>
 
     </div>
@@ -1206,7 +1346,13 @@
       track("tap_request");
       if (window.SuperWhoLive && window.SuperWhoLive.startTalk) window.SuperWhoLive.startTalk();
     }
+    var endCta = document.getElementById("endCta");
     if (heroCta) heroCta.addEventListener("click", goRequest);
+    if (endCta) endCta.addEventListener("click", function (ev) {
+      goRequest(ev);
+      var demo = document.getElementById("liveDemo");
+      if (demo && demo.scrollIntoView) demo.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
     function val(id) {
       var el = document.getElementById(id);
       return el ? (el.value || "").trim() : "";
@@ -1829,7 +1975,7 @@
     },
     mission: {
       title: "A kingdom-minded mission",
-      html: "<p>FireSnatchers is a kingdom-minded mission, drawn from Jude 23, about pulling people out of the fire. SuperWho is how that mission is lived: standing beside people doing kingdom work so that work can grow, and so you can focus on your calling.</p>"
+      html: "<p>SuperWho is a kingdom-minded mission. We stand beside people doing kingdom work so it can grow, and you can focus on your calling.</p>"
     },
     what: {
       title: "When you want the practical side",
@@ -1956,7 +2102,7 @@
   }
   function maybeCardsFromText(text) {
     var t = (text || "").toLowerCase();
-    if (/jude\s*23|firesnatchers|kingdom work|pulling .+ out of the fire|kingdom-minded/.test(t)) showInfoCard("mission");
+    if (/jude\s*23|kingdom work|pulling .+ out of the fire|kingdom-minded/.test(t)) showInfoCard("mission");
     else if (/who not how|managing (the )?whos|my whos|right who|way of (life|living)/.test(t)) showInfoCard("whos");
     else if (/10x|tenx|2x grind|future self|easier than 2x|time with (my )?family|my calling/.test(t)) showInfoCard("tenx");
     else if (/how (does|do|would) (this|it|superwho) work|get started|three steps|how you begin/.test(t)) showInfoCard("how");
