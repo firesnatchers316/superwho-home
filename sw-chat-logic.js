@@ -458,6 +458,50 @@
     return "";
   }
 
+
+  // Said in chat right after the visitor says yes to the handoff summary.
+  // Nothing has been sent at this point: the request card is only filled in.
+  // The real send is the Confirm & Submit button, and only its success path
+  // (the receipt) may say anything was sent.
+  var HANDOFF_CHECK_CARD = "Great. I've filled in your request card. Take a quick look, and if it all looks right, tap Confirm and Submit.";
+
+  // Name capture: the lead-in is case-insensitive ("My name is", "I'm",
+  // "this is"), but the name itself must be capitalized as the visitor typed
+  // it, and common non-name words after the lead-in are rejected so
+  // "I'm interested" or "I am a roofer" never become a name.
+  var NAME_LEAD_IN = /\b(?:my name is|my name's|this is|i am|i['’]m)\s+/gi;
+  var NAME_WORDS = /^([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2})\b/;
+  var NOT_NAMES = {
+    a: 1, an: 1, the: 1, my: 1, our: 1, not: 1, just: 1, so: 1, very: 1, really: 1,
+    interested: 1, looking: 1, trying: 1, wondering: 1, curious: 1, calling: 1,
+    here: 1, in: 1, on: 1, at: 1, from: 1, with: 1, into: 1, about: 1, also: 1,
+    still: 1, new: 1, ready: 1, happy: 1, glad: 1, sure: 1, good: 1, great: 1,
+    fine: 1, okay: 1, ok: 1, going: 1, working: 1, doing: 1, getting: 1, having: 1,
+    busy: 1, tired: 1, stuck: 1, overwhelmed: 1, drowning: 1, struggling: 1,
+    retired: 1, self: 1, what: 1, how: 1, why: 1, where: 1, when: 1, who: 1,
+    it: 1, that: 1, this: 1, there: 1, hard: 1, tough: 1, crazy: 1, insane: 1,
+    exactly: 1, actually: 1, basically: 1, honestly: 1, kind: 1, sort: 1,
+    yes: 1, no: 1, yeah: 1, thinking: 1, hoping: 1, needing: 1, running: 1
+  };
+  function extractName(text) {
+    if (!text) return "";
+    NAME_LEAD_IN.lastIndex = 0;
+    var m;
+    while ((m = NAME_LEAD_IN.exec(text))) {
+      var rest = text.slice(NAME_LEAD_IN.lastIndex);
+      var nm = rest.match(NAME_WORDS);
+      if (!nm) continue;
+      var words = nm[1].split(/\s+/);
+      var kept = [];
+      for (var i = 0; i < words.length; i++) {
+        if (NOT_NAMES[words[i].toLowerCase()]) break;
+        kept.push(words[i]);
+      }
+      if (kept.length) return kept.join(" ");
+    }
+    return "";
+  }
+
   var api = {
     END_SILENCE_MS: END_SILENCE_MS,
     WELCOME_PARTS: WELCOME_PARTS,
@@ -488,7 +532,9 @@
     panelsForReply: panelsForReply,
     assignPanelsToParts: assignPanelsToParts,
     limitPanelIds: limitPanelIds,
-    topicMentionedIn: topicMentionedIn
+    topicMentionedIn: topicMentionedIn,
+    HANDOFF_CHECK_CARD: HANDOFF_CHECK_CARD,
+    extractName: extractName
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = api;

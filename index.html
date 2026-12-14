@@ -2283,8 +2283,8 @@
     if (email) slots.email = email[0];
     var phone = text.match(/(?:\+?1[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}/);
     if (phone && phone[0].replace(/\D/g, "").length >= 10) slots.phone = phone[0].trim();
-    var nameM = text.match(/\b(?:my name is|this is|i am|i'm)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2})\b/);
-    if (nameM) slots.name = nameM[1].trim();
+    var nameFound = logic.extractName ? logic.extractName(text) : "";
+    if (nameFound) slots.name = nameFound;
     var bizM = text.match(/\b(?:my business is|the business is|i run(?: a| an)?|i have(?: a| an)?)\s+([^.,\n]{2,80})/i);
     if (bizM) {
       var biz = bizM[1].trim().replace(/\s+and\b[\s\S]*$/i, "").trim();
@@ -2474,7 +2474,9 @@
       if (isAffirmative(msg)) {
         input.value = ""; add(msg, "me");
         confirmHandoff();
-        var okMsg = "Great, I've sent that to our team. Grace, one of Jim's SuperWho AI team members, will follow up soon.";
+        // Nothing is sent yet: confirmHandoff only fills and opens the card.
+        // The send happens on Confirm & Submit, whose success path shows the receipt.
+        var okMsg = logic.HANDOFF_CHECK_CARD || "Great. I've filled in your request card. Take a quick look, and if it all looks right, tap Confirm and Submit.";
         add(okMsg, "bot");
         speak(okMsg);
         return;
