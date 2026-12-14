@@ -1662,6 +1662,27 @@
   var ttsUrl = null;
   var ttsPlaying = false;
 
+  // iOS Safari only allows an <audio> element to start playing when play() is
+  // called synchronously inside a real user gesture; calling it later, after an
+  // async TTS fetch resolves, is silently blocked. So this element is created
+  // and unlocked (muted play of a silent clip) directly inside gesture handlers
+  // (mic tap, voice toggle, talk tap, form submit), then reused for every later
+  // TTS chunk by swapping .src -- never replaced with a fresh `new Audio()`.
+  var primedAudioEl = null;
+  var SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+  function primeAudioForIOS() {
+    if (primedAudioEl) return primedAudioEl;
+    try {
+      var a = new Audio();
+      a.setAttribute("playsinline", "true");
+      a.src = SILENT_WAV;
+      var p = a.play();
+      if (p && p.catch) p.catch(function () {});
+      primedAudioEl = a;
+    } catch (err) {}
+    return primedAudioEl;
+  }
+
   function stopTtsAudio() {
     ttsPlaying = false;
     if (ttsAudio) {
@@ -1670,10 +1691,10 @@
         ttsAudio.onerror = null;
         ttsAudio.onplay = null;
         ttsAudio.pause();
-        ttsAudio.removeAttribute("src");
-        ttsAudio.load();
       } catch (err) {}
-      ttsAudio = null;
+      // Don't null out or reset .src on the primed element: iOS's playback
+      // unlock is tied to that specific element instance, and tearing it down
+      // here would mean the next TTS chunk needs a fresh gesture to play again.
     }
     if (ttsUrl) { try { URL.revokeObjectURL(ttsUrl); } catch (err) {} ttsUrl = null; }
   }
@@ -1763,6 +1784,40 @@
     var t = buf.replace(/\s+/g, " ").trim();
     if (t) parts.push(t);
     return parts.length ? parts : [text];
+  }
+
+  // The TTS endpoint plays best under ~600 chars per request. A long reply used
+  // to be silently truncated there and the rest just never spoken; instead,
+  // split it into playable chunks on sentence (or, failing that, word)
+  // boundaries and queue them so nothing the visitor was told gets dropped.
+  var TTS_CHUNK_LIMIT = 600;
+  function chunkForTts(text, maxLen) {
+    var sentences = splitSentences(text);
+    var chunks = [];
+    var buf = "";
+    sentences.forEach(function (s) {
+      if (s.length > maxLen) {
+        if (buf) { chunks.push(buf); buf = ""; }
+        var rest = s;
+        while (rest.length > maxLen) {
+          var cut = rest.lastIndexOf(" ", maxLen);
+          if (cut <= 0) cut = maxLen;
+          chunks.push(rest.slice(0, cut).trim());
+          rest = rest.slice(cut).trim();
+        }
+        if (rest) buf = rest;
+        return;
+      }
+      var candidate = buf ? buf + " " + s : s;
+      if (candidate.length > maxLen) {
+        chunks.push(buf);
+        buf = s;
+      } else {
+        buf = candidate;
+      }
+    });
+    if (buf) chunks.push(buf);
+    return chunks.length ? chunks : [text];
   }
 
   function scoreVoice(v) {
@@ -1874,16 +1929,10 @@
     });
   }
 
-  function speakEleven(cleaned, gen, onDone, panelOpts) {
-    panelOpts = panelOpts || {};
-    var text = cleaned.length > 600 ? cleaned.slice(0, 600) : cleaned;
-    var cued = false;
-    function startCues() {
-      if (cued || gen !== speakGen) return;
-      cued = true;
-      if (panelOpts.cue && panelOpts.cue.length) cuePanels(panelOpts.cue);
-      if (panelOpts.spread && panelOpts.spread.length) schedulePanelsOverAudio(ttsAudio, panelOpts.spread, gen);
-    }
+  // Plays one already-chunked piece of text through the TTS API, reusing the
+  // single primed <audio> element so iOS's gesture-unlock stays valid across
+  // chunks (swap .src, never construct a fresh Audio() mid-sequence).
+  function speakElevenChunk(text, gen, onDone, startCues) {
     fetch(TTS_API, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -1899,34 +1948,50 @@
       if (typ && typ.indexOf("audio") !== 0 && typ.indexOf("octet-stream") === -1) throw new Error("not-audio");
       stopTtsAudio();
       ttsUrl = URL.createObjectURL(blob);
-      ttsAudio = new Audio(ttsUrl);
+      ttsAudio = primeAudioForIOS() || new Audio();
+      ttsAudio.src = ttsUrl;
       ttsAudio.onplay = function () { ttsPlaying = true; syncOrb(); startCues(); };
       ttsAudio.onended = function () {
         ttsPlaying = false;
         if (onDone) onDone();
         else { speakPending = false; syncOrb(); flushSpeakIdle(); }
       };
-      ttsAudio.onerror = function () { ttsPlaying = false; syncOrb(); fallbackDevice(cleaned, gen, onDone); };
+      ttsAudio.onerror = function () { ttsPlaying = false; syncOrb(); fallbackDevice(text, gen, onDone); };
       var p = ttsAudio.play();
       if (p && p.then) {
-        p.then(function () { ttsPlaying = true; syncOrb(); startCues(); }).catch(function () { fallbackDevice(cleaned, gen, onDone); });
+        p.then(function () { ttsPlaying = true; syncOrb(); startCues(); }).catch(function () { fallbackDevice(text, gen, onDone); });
       } else {
         ttsPlaying = true; syncOrb(); startCues();
       }
     }).catch(function () {
       if (gen !== speakGen) return;
-      if (panelOpts.cue && panelOpts.cue.length) cuePanels(panelOpts.cue);
-      if (panelOpts.spread && panelOpts.spread.length) {
-        panelOpts.spread.forEach(function (view, i) {
-          var t = setTimeout(function () {
-            if (gen !== speakGen) return;
-            try { if (window.SuperWhoPanels) window.SuperWhoPanels.show(view); } catch (err) {}
-          }, 400 + i * 3200);
-          panelTimers.push(t);
-        });
-      }
-      fallbackDevice(cleaned, gen, onDone);
+      startCues();
+      fallbackDevice(text, gen, onDone);
     });
+  }
+
+  function speakEleven(cleaned, gen, onDone, panelOpts) {
+    panelOpts = panelOpts || {};
+    var chunks = chunkForTts(cleaned, TTS_CHUNK_LIMIT);
+    var cued = false;
+    function startCues() {
+      if (cued || gen !== speakGen) return;
+      cued = true;
+      if (panelOpts.cue && panelOpts.cue.length) cuePanels(panelOpts.cue);
+      if (panelOpts.spread && panelOpts.spread.length) schedulePanelsOverAudio(ttsAudio, panelOpts.spread, gen);
+    }
+    function playFrom(idx) {
+      if (gen !== speakGen || !voiceOn || !isConversationOpen()) { speakPending = false; syncOrb(); return; }
+      if (idx >= chunks.length) {
+        if (onDone) onDone();
+        else { speakPending = false; syncOrb(); flushSpeakIdle(); }
+        return;
+      }
+      // Only the first chunk fires the panel cues, so they land at the start
+      // of the reply, not re-fired on every chunk boundary.
+      speakElevenChunk(chunks[idx], gen, function () { playFrom(idx + 1); }, idx === 0 ? startCues : function () {});
+    }
+    playFrom(0);
   }
 
   function speakSequence(parts, gen, idx, partMap) {
@@ -2139,7 +2204,11 @@
     if (rec) rec.hidden = true;
     if (formEl) formEl.hidden = false;
   }
-  function applyForm(data) {
+  // The actual Grace handoff: fills the request card fields and reveals it.
+  // Only ever called after the visitor has explicitly consented (see
+  // stageHandoff/confirmHandoff below), or from a button the visitor tapped
+  // themselves (openFallbackForm) -- never silently from gathered slots.
+  function applyFormReal(data) {
     if (!data) return;
     if (data.name) { slots.name = data.name; setField("name", data.name); }
     if (data.email) { slots.email = data.email; setField("email", data.email); }
@@ -2151,6 +2220,54 @@
       setField("weeds", data.weeds);
     }
     openRequestCard();
+  }
+
+  var awaitingHandoffConsent = false;
+  var pendingHandoffData = null;
+
+  function summarizeForHandoff(data) {
+    var lines = [];
+    if (lineOfWork) lines.push("Line of work: " + clipText(lineOfWork, 80));
+    if (painPoint) lines.push("Toughest part: " + clipText(painPoint, 100));
+    if (ifFixed) lines.push("What fixing it would change: " + clipText(ifFixed, 100));
+    if (data.name) lines.push("Name: " + data.name);
+    if (data.business) lines.push("Business: " + data.business);
+    if (data.need) lines.push("What you need help with: " + clipText(data.need, 120));
+    if (data.email) lines.push("Email: " + data.email);
+    if (data.phone) lines.push("Phone: " + data.phone);
+    return "Here's what I've got from our chat: " + lines.join(". ") + ". Want me to send that to our team so Grace can follow up?";
+  }
+
+  // Stages the Get your Who handoff instead of silently opening the request
+  // card: shows the visitor a summary of the conversation and asks for
+  // explicit consent before Grace (an AI team member, not a human) gets it.
+  function stageHandoff(data) {
+    if (!data || awaitingHandoffConsent || formOffered) return;
+    pendingHandoffData = data;
+    awaitingHandoffConsent = true;
+    formOffered = true;
+    var summary = summarizeForHandoff(data);
+    add(summary, "bot");
+    speak(summary);
+  }
+  function applyForm(data) {
+    stageHandoff(data);
+  }
+  function isAffirmative(msg) {
+    return /^\s*(yes|yeah|yep|yup|sure|ok(ay)?|go ahead|please do|sounds good|do it|send it|that works)\b/i.test(msg || "");
+  }
+  function isNegative(msg) {
+    return /^\s*(no|nah|not yet|hold off|wait|not now)\b/i.test(msg || "");
+  }
+  function confirmHandoff() {
+    if (!pendingHandoffData) return;
+    applyFormReal(pendingHandoffData);
+    awaitingHandoffConsent = false;
+    pendingHandoffData = null;
+  }
+  function declineHandoff() {
+    awaitingHandoffConsent = false;
+    pendingHandoffData = null;
   }
   function guessWeeds(text) {
     var t = (text || "").toLowerCase();
@@ -2187,14 +2304,19 @@
     if (!slots.email && !slots.phone) return;
     if (!slots.business) slots.business = "Not given yet";
     if (!slots.weeds) slots.weeds = "Other";
-    applyForm({
+    var data = {
       name: slots.name,
       email: slots.email,
       phone: slots.phone,
       business: slots.business,
       need: slots.need,
       weeds: slots.weeds
-    });
+    };
+    // force=true means an explicit visitor action (e.g. a dedicated "Get your
+    // Who" button) asked for this directly, which is itself the consent;
+    // the auto-harvested path still stages a summary and asks first.
+    if (force) applyFormReal(data);
+    else applyForm(data);
   }
   function maybeCardsFromText(text) {
     var t = (text || "").toLowerCase();
@@ -2244,17 +2366,25 @@
     if (s.length <= n) return s;
     return s.slice(0, n).replace(/\s+\S*$/, "") + "...";
   }
-  function workReflectionPrompt(work) {
-    if (logic.workReflectionPrompt) return logic.workReflectionPrompt(work);
-    return "You just asked what line of work they are in. They said: \"" + clipText(work, 220) + "\". Give a short, genuine reflection that shows you heard them. Then ask exactly: What's the toughest part of your work right now? One question only. Do not start a demo yet. Visitor: " + clipText(work, 180);
+  function workReflectionPrompt(work, voiceMode) {
+    if (logic.workReflectionPrompt) return logic.workReflectionPrompt(work, voiceMode);
+    return "You just asked what line of work they are in. They said: \"" + clipText(work, 220) + "\". Give a short, genuine reflection that shows you heard them. Then ask exactly: What's the toughest part of your work right now? One question only. Do not start a demo yet. Keep it short. Visitor: " + clipText(work, 180);
   }
-  function painAckPrompt(work, pain) {
-    if (logic.painAckPrompt) return logic.painAckPrompt(work, pain);
-    return "The visitor's line of work is: \"" + clipText(work, 180) + "\". They said the toughest part is: \"" + clipText(pain, 220) + "\". Give a brief, warm acknowledgement that reflects what they actually said. Then ask exactly: And if that got fixed, what would change for you? One question only. Do not start a demo yet. Visitor: " + clipText(pain, 180);
+  function painAckPrompt(work, pain, voiceMode) {
+    if (logic.painAckPrompt) return logic.painAckPrompt(work, pain, voiceMode);
+    return "The visitor's line of work is: \"" + clipText(work, 180) + "\". They said the toughest part is: \"" + clipText(pain, 220) + "\". Give a brief, warm acknowledgement that reflects what they actually said. Then ask exactly: And if that got fixed, what would change for you? One question only. Do not start a demo yet. Keep it short. Visitor: " + clipText(pain, 180);
   }
-  function demoPrompt(work, pain, change) {
-    if (logic.demoPrompt) return logic.demoPrompt(work, pain, change);
-    return "Their line of work is: \"" + clipText(work, 180) + "\". The toughest part is: \"" + clipText(pain, 220) + "\". If that got fixed, they said: \"" + clipText(change, 220) + "\". The SuperWho page is only the foot in the door. Demo a full SuperWho dashboard and team, tailored to their work and pain. End with one question and Get your Who. Never promise specific results. No em dashes. Visitor: " + clipText(change, 180);
+  function demoPrompt(work, pain, change, voiceMode) {
+    if (logic.demoPrompt) return logic.demoPrompt(work, pain, change, voiceMode);
+    return "Their line of work is: \"" + clipText(work, 180) + "\". The toughest part is: \"" + clipText(pain, 220) + "\". If that got fixed, they said: \"" + clipText(change, 220) + "\". The SuperWho page is only the foot in the door. Demo a full SuperWho dashboard and team, tailored to their work and pain. End with one question and Get your Who. Never promise specific results. No em dashes. Keep it short, especially if spoken aloud. Visitor: " + clipText(change, 180);
+  }
+  function directAnswerPrompt(msg, work, pain, change, voiceMode) {
+    if (logic.directAnswerPrompt) return logic.directAnswerPrompt(msg, work, pain, change, voiceMode);
+    return "The visitor asked directly: \"" + clipText(msg, 220) + "\". Answer their actual question first, directly and honestly, instead of forcing the next scripted question. Keep it short, especially if spoken aloud. Visitor: " + clipText(msg, 180);
+  }
+  function looksLikeDirectQuestion(msg) {
+    if (logic.looksLikeDirectQuestion) return logic.looksLikeDirectQuestion(msg);
+    return /\b(how do i get started|what would you do first|how does (this|it) work)\b/i.test(String(msg || ""));
   }
   function resumeListening() {
     if (liveActive) whenSpeakIdle(function () { tryStartMic(); });
@@ -2320,7 +2450,9 @@
   }
   function openFallbackForm() {
     track("tap_request");
-    applyForm({
+    // The visitor tapped a button to send this themselves: that tap is the
+    // explicit consent, so this goes straight through, not via stageHandoff.
+    applyFormReal({
       name: slots.name,
       email: slots.email,
       phone: slots.phone,
@@ -2334,6 +2466,32 @@
     msg = (msg || "").trim();
     if (!msg || busy) return;
     stopListening({ silent: true });
+
+    // Explicit-consent handoff gate: if we just asked "want me to send that
+    // to our team so Grace can follow up?", a yes/no is handled locally and
+    // never silently opens the request card without this round trip.
+    if (awaitingHandoffConsent) {
+      if (isAffirmative(msg)) {
+        input.value = ""; add(msg, "me");
+        confirmHandoff();
+        var okMsg = "Great, I've sent that to our team. Grace, one of Jim's SuperWho AI team members, will follow up soon.";
+        add(okMsg, "bot");
+        speak(okMsg);
+        return;
+      }
+      if (isNegative(msg)) {
+        input.value = ""; add(msg, "me");
+        declineHandoff();
+        var contMsg = "No problem, let's keep talking.";
+        add(contMsg, "bot");
+        speak(contMsg);
+        return;
+      }
+      // Anything else: drop the consent gate and let the message flow normally
+      // below, rather than forcing a yes/no answer out of them.
+      declineHandoff();
+    }
+
     busy = true; syncOrb(); input.value = ""; add(msg, "me");
     visitorMessages.push(clipText(msg, 300));
     if (visitorMessages.length > 4) visitorMessages = visitorMessages.slice(-4);
@@ -2342,22 +2500,33 @@
     var pending = add("…", "bot");
     var rawVisitorMsg = msg;
     var outbound = msg;
-    if (talkStage === 1) {
+    var voiceMode = voiceOn;
+    // Adaptive, conversation-first flow: a direct out-of-turn question (e.g.
+    // "what would you do first?") gets answered on its own terms instead of
+    // being bulldozed by whichever scripted slot question is still pending.
+    // Which slot is "next" is derived from what's actually filled, not from a
+    // rigid stage counter, so skipping around or answering two things at once
+    // never gets the conversation stuck.
+    if (looksLikeDirectQuestion(msg)) {
+      talkStage = talkStage || 1;
+      outbound = directAnswerPrompt(msg, lineOfWork, painPoint, ifFixed, voiceMode);
+      protocolSent = true;
+    } else if (!lineOfWork) {
       lineOfWork = msg;
       if (!slots.business) slots.business = clipText(msg, 80);
       talkStage = 2;
-      outbound = workReflectionPrompt(lineOfWork);
+      outbound = workReflectionPrompt(lineOfWork, voiceMode);
       protocolSent = true;
-    } else if (talkStage === 2) {
+    } else if (!painPoint) {
       painPoint = msg;
       if (!slots.need) slots.need = clipText(msg, 400);
       talkStage = 3;
-      outbound = painAckPrompt(lineOfWork, painPoint);
+      outbound = painAckPrompt(lineOfWork, painPoint, voiceMode);
       protocolSent = true;
-    } else if (talkStage === 3) {
+    } else if (!ifFixed) {
       ifFixed = msg;
       talkStage = 4;
-      outbound = demoPrompt(lineOfWork, painPoint, ifFixed);
+      outbound = demoPrompt(lineOfWork, painPoint, ifFixed, voiceMode);
       protocolSent = true;
     } else if (!protocolSent) {
       var mini = MINI_HINT;
@@ -2616,6 +2785,7 @@
     };
     micBtn.onclick = function () {
       if (micBtn.hidden || busy) return;
+      primeAudioForIOS(); // unlock playback now, synchronously inside this tap
       if (listening || recOpen) {
         finishUtterance({ userStopped: true });
         return;
@@ -2634,6 +2804,7 @@
 
   voiceBtn.onclick = function () {
     if (voiceBtn.hidden) return;
+    primeAudioForIOS();
     setVoice(!voiceOn);
   };
 
@@ -2641,6 +2812,7 @@
     var opening = !panel.classList.contains("open");
     panel.classList.toggle("open");
     if (opening) {
+      primeAudioForIOS(); // the tap that opens the panel is the gesture speakWelcome() relies on
       if (!log.childNodes.length) {
         add(WELCOME, "bot"); talkStage = talkStage || 1;
         speakWelcome();
@@ -2662,6 +2834,7 @@
 
   form.onsubmit = function (e) {
     e.preventDefault();
+    primeAudioForIOS();
     sendMessage(input.value);
   };
 
@@ -2678,6 +2851,11 @@
     updateLiveStatus("Listening… go ahead.");
   }
   function startTalk() {
+    // Called synchronously from multiple gesture handlers (the talk button,
+    // the whole liveDemoStage tap area via window.SuperWhoLive.startTalk), so
+    // priming here covers all of them rather than duplicating the prime call
+    // at every call site.
+    primeAudioForIOS();
     liveActive = true;
     setVoice(true);
     var first = !log.childNodes.length;
@@ -2697,7 +2875,9 @@
     startTalk: startTalk,
     setActive: function (on) { liveActive = !!on; },
     showCard: showInfoCard,
-    offerForm: function (data) { if (data) applyForm(data); else maybeOfferForm(true); },
+    // An external explicit trigger (a dedicated CTA calling this directly) is
+    // its own consent, so it goes straight to the real handoff, not staging.
+    offerForm: function (data) { if (data) applyFormReal(data); else maybeOfferForm(true); },
     // Read-only snapshot for the Get your Who form's attribution/summary build.
     getContext: function () {
       return {
@@ -2710,10 +2890,12 @@
   };
   if (liveTalk) liveTalk.addEventListener("click", function (e) {
     e.preventDefault();
+    primeAudioForIOS();
     startTalk();
   });
   if (liveForm) liveForm.addEventListener("submit", function (e) {
     e.preventDefault();
+    primeAudioForIOS();
     var msg = liveInput ? liveInput.value.trim() : "";
     if (!msg) return;
     liveActive = true;
