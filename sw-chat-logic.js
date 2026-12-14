@@ -465,36 +465,76 @@
   // (the receipt) may say anything was sent.
   var HANDOFF_CHECK_CARD = "Great. I've filled in your request card. Take a quick look, and if it all looks right, tap Confirm and Submit.";
 
-  // Name capture: the lead-in is case-insensitive ("My name is", "I'm",
-  // "this is"), but the name itself must be capitalized as the visitor typed
-  // it, and common non-name words after the lead-in are rejected so
-  // "I'm interested" or "I am a roofer" never become a name.
-  var NAME_LEAD_IN = /\b(?:my name is|my name's|this is|i am|i['’]m)\s+/gi;
-  var NAME_WORDS = /^([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2})\b/;
-  var NOT_NAMES = {
-    a: 1, an: 1, the: 1, my: 1, our: 1, not: 1, just: 1, so: 1, very: 1, really: 1,
-    interested: 1, looking: 1, trying: 1, wondering: 1, curious: 1, calling: 1,
-    here: 1, in: 1, on: 1, at: 1, from: 1, with: 1, into: 1, about: 1, also: 1,
-    still: 1, new: 1, ready: 1, happy: 1, glad: 1, sure: 1, good: 1, great: 1,
-    fine: 1, okay: 1, ok: 1, going: 1, working: 1, doing: 1, getting: 1, having: 1,
-    busy: 1, tired: 1, stuck: 1, overwhelmed: 1, drowning: 1, struggling: 1,
-    retired: 1, self: 1, what: 1, how: 1, why: 1, where: 1, when: 1, who: 1,
-    it: 1, that: 1, this: 1, there: 1, hard: 1, tough: 1, crazy: 1, insane: 1,
-    exactly: 1, actually: 1, basically: 1, honestly: 1, kind: 1, sort: 1,
-    yes: 1, no: 1, yeah: 1, thinking: 1, hoping: 1, needing: 1, running: 1
-  };
+  // Name capture: the lead-in ("my name is", "this is", "i am", "i'm") and
+  // the name are both matched in any case, and the name is returned exactly
+  // as the visitor typed it ("dave", "DAVE", "Mary-Ann"). What keeps
+  // "I'm interested" or "I am a roofer" from becoming a name is the word
+  // check below: a stop-word list, plus a suffix rule for words that are not
+  // typed in Title case.
+  var NAME_LEAD_IN = /\b(?:my name is|my name's|my name\u2019s|this is|i am|i['\u2019]m)\s+/gi;
+  var NAME_WORD = "[A-Za-z]+(?:-[A-Za-z]+)*";
+  var NAME_WORDS = new RegExp("^(" + NAME_WORD + "(?:\\s+" + NAME_WORD + "){0,2})(?![A-Za-z'\u2019-])");
+  var NOT_NAMES = {};
+  (
+    // articles, determiners, pronouns
+    "a an the my our your his her their its this that these those it me him us them " +
+    "i im i'm you we they he she one some any all every each both no " +
+    // conjunctions, prepositions, question words
+    "and or but so if because as than then also too " +
+    "in on at by for of to from with into onto about like over under out up down off " +
+    "around between behind ahead near here there " +
+    "what how why where when who which whose " +
+    // adverbs and fillers
+    "not just very really pretty super so quite kinda sorta kind sort totally " +
+    "actually basically honestly literally definitely probably maybe possibly " +
+    "currently already almost always never usually only still even now today " +
+    "exactly simply mostly mainly finally lol haha um uh well " +
+    // replies and greetings
+    "yes yeah yep yup no nope sure ok okay alright hi hello hey thanks thank please " +
+    // common adjectives and states
+    "good great fine bad new old young ready happy glad sad excited interested " +
+    "curious frustrated overwhelmed swamped slammed stressed busy tired bored stuck " +
+    "lost done open free available able unable unsure afraid worried concerned " +
+    "retired married single local based located self hard easy tough crazy insane " +
+    "awesome amazing cool nice perfect wonderful fantastic incredible impressive " +
+    "interesting helpful useful neat wild weird strange huge big small important " +
+    "true false right wrong real fake fast slow expensive cheap " +
+    "something nothing everything anything way much more less " +
+    // common verbs (base, -ing and -ed forms that are not caught by the rule below)
+    "calling looking trying wondering hoping thinking needing running working " +
+    "doing getting having going drowning struggling writing reaching texting " +
+    "is am are was were be been being do does did have has had can could will " +
+    "would should may might must need want got get " +
+    // roles people name instead of themselves
+    "owner founder ceo coo coach agent roofer realtor broker contractor consultant " +
+    "pastor teacher nurse doctor lawyer plumber electrician designer photographer " +
+    "therapist counselor freelancer entrepreneur manager partner student"
+  ).split(/\s+/).forEach(function (w) { if (w) NOT_NAMES[w] = 1; });
+
+  function isTitleCase(w) { return /^[A-Z][a-z]/.test(w); }
+  function isNotName(word) {
+    var lower = word.toLowerCase();
+    if (NOT_NAMES[lower]) return true;
+    var first = lower.split("-")[0];
+    if (NOT_NAMES[first]) return true;                 // "self-employed"
+    // Lowercase or all-caps words ending in -ing ("hiring", "LAUNCHING") are
+    // almost always verbs. Title-case words keep their benefit of the doubt
+    // ("Sterling"). Short ones ("ming", "king") are left alone.
+    if (!isTitleCase(word) && lower.length >= 6 && /ing$/.test(lower)) return true;
+    return false;
+  }
+
   function extractName(text) {
     if (!text) return "";
     NAME_LEAD_IN.lastIndex = 0;
-    var m;
-    while ((m = NAME_LEAD_IN.exec(text))) {
+    while (NAME_LEAD_IN.exec(text)) {
       var rest = text.slice(NAME_LEAD_IN.lastIndex);
       var nm = rest.match(NAME_WORDS);
       if (!nm) continue;
       var words = nm[1].split(/\s+/);
       var kept = [];
       for (var i = 0; i < words.length; i++) {
-        if (NOT_NAMES[words[i].toLowerCase()]) break;
+        if (isNotName(words[i])) break;
         kept.push(words[i]);
       }
       if (kept.length) return kept.join(" ");

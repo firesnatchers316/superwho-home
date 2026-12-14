@@ -284,13 +284,79 @@ check("name capture: lead-ins followed by non-names capture nothing", function (
     "I am in real estate",
     "i'm drowning in follow-ups",
     "I'm so busy",
-    "my name is jim",
     "I'm",
     ""
   ].forEach(function (t) {
     assert.strictEqual(logic.extractName(t), "", JSON.stringify(t));
   });
   assert.strictEqual(logic.extractName("I'm Jim Really"), "Jim", "trailing non-name words are dropped");
+});
+
+check("name capture: lowercase and all-caps names are kept exactly as typed", function () {
+  [
+    ["my name is dave", "dave"],
+    ["my name is jim", "jim"],
+    ["MY NAME IS dave", "dave"],
+    ["MY NAME IS DAVE", "DAVE"],
+    ["Hi, i am sarah", "sarah"],
+    ["i'm dana", "dana"],
+    ["I’M KOFI", "KOFI"],
+    ["this is rosa from the salon", "rosa"],
+    ["my name is dave smith", "dave smith"],
+    ["my name is dave and i run a shop", "dave"],
+    ["i am sarah, i coach church planters", "sarah"],
+    ["I'm Sterling", "Sterling"]
+  ].forEach(function (c) {
+    assert.strictEqual(logic.extractName(c[0]), c[1], JSON.stringify(c[0]));
+  });
+});
+
+check("name capture: hyphenated names are captured whole", function () {
+  [
+    ["I am Mary-Ann", "Mary-Ann"],
+    ["my name is mary-ann", "mary-ann"],
+    ["MY NAME IS MARY-ANN", "MARY-ANN"],
+    ["This is Jean-Luc Picard", "Jean-Luc Picard"],
+    ["i'm anne-marie and i run a bakery", "anne-marie"]
+  ].forEach(function (c) {
+    assert.strictEqual(logic.extractName(c[0]), c[1], JSON.stringify(c[0]));
+  });
+});
+
+check("name capture: non-names stay rejected in any case", function () {
+  [
+    "i'm interested",
+    "I'M INTERESTED",
+    "i am a roofer",
+    "I AM A ROOFER",
+    "i'm looking for help",
+    "I'M LOOKING",
+    "i'm not sure",
+    "I'M NOT SURE",
+    "i'm just curious",
+    "i'm here",
+    "i'm calling about the coo package",
+    "i'm from texas",
+    "i'm with a small agency",
+    "i'm good",
+    "i'm ready",
+    "i'm new to this",
+    "i am the owner",
+    "i'm the CEO",
+    "i'm hiring",
+    "I'M LAUNCHING A COURSE",
+    "i'm self-employed",
+    "i'm excited",
+    "i'm frustrated with follow-ups",
+    "this is awesome",
+    "this is exactly what i need",
+    "this is my business",
+    "i'm a realtor",
+    "i'm in real estate",
+    "i'm so overwhelmed"
+  ].forEach(function (t) {
+    assert.strictEqual(logic.extractName(t), "", JSON.stringify(t));
+  });
 });
 
 if (fails) {
