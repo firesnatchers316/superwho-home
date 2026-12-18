@@ -1441,7 +1441,11 @@
     if (dismissBtn) dismissBtn.addEventListener("click", function () {
       hideRequestCard();
     });
+    var SW_TAB_ID = String(Date.now()) + Math.random().toString(36).slice(2, 8);
     if (resetBtn) resetBtn.addEventListener("click", function () {
+      // The visitor chose to send another request: it is a new request with a new id.
+      try { sessionStorage.removeItem("sw_receipt_done"); } catch (err) {}
+      window.__swReceiptId = null; window.__swReceiptInFlight = false;
       receipt.hidden = true;
       form.hidden = false;
       form.reset();
@@ -1473,6 +1477,67 @@
         statusEl.textContent = "Request routing is still loading. Try again in a second.";
         return;
       }
+      // Grace receipt fires once per session: a second tap, a retry after the
+      // first one went through, or a double-tap never sends it again.
+      var already = null;
+      try { already = sessionStorage.getItem("sw_receipt_done"); } catch (err) {}
+      if (already || window.__swReceiptInFlight) {
+        if (already) {
+          form.hidden = true;
+          receipt.hidden = false;
+          receiptText.textContent = "We already have your request, so I haven't sent it again. Grace, one of Jim's SuperWho AI team members, will follow up.";
+        }
+        return;
+      }
+      // Same person, another tab, moments ago: do not send a second receipt.
+      var swLogic = window.SuperWhoChatLogic || {};
+      // The key covers the request's details too, so the same person sending a different request is not blocked.
+      var personKey = swLogic.receiptKey ? swLogic.receiptKey({ name: name, email: email, phone: phone, business: business, weeds: choice, need: need }) : (name + "|" + email).toLowerCase();
+      function readGate() { try { return JSON.parse(localStorage.getItem("sw_receipt_gate") || "{}"); } catch (e5) { return {}; } }
+      function writeGate(g) { try { localStorage.setItem("sw_receipt_gate", JSON.stringify(g)); } catch (e6) {} }
+      var ALREADY_MSG = "We already have your request, so I haven't sent it again. Grace, one of Jim's SuperWho AI team members, will follow up.";
+      var WAIT_MSG = "Your request is being sent from another tab, one moment\u2026";
+      var GATE_WAIT_CAP_MS = (swLogic.RECEIPT_INFLIGHT_MS || 30000) + 20000;   // always longer than the mark's lifetime
+      function showAlready() { form.hidden = true; receipt.hidden = false; receiptText.textContent = ALREADY_MSG; }
+      function waitingUi(on) {
+        submitBtn.disabled = !!on;
+        submitBtn.textContent = on ? "Waiting\u2026" : "Confirm & Submit";
+        statusEl.className = "status-msg";
+        statusEl.textContent = on ? WAIT_MSG : "";
+      }
+      var useLocks = !!(window.navigator && navigator.locks && typeof navigator.locks.request === "function" && swLogic.receiptDone);
+      if (!useLocks && swLogic.receiptGate) {
+        // Fallback (no Web Locks): in-flight mark in localStorage, written before sending.
+        var gate = readGate();
+        var verdict = swLogic.receiptGate(gate, personKey, SW_TAB_ID, Date.now());
+        if (verdict === "send") {
+          writeGate(gate);
+          var back = readGate();               // read it back: if another tab wrote at the same moment, it wins
+          if (back.inflight && back.inflight[personKey] && back.inflight[personKey].tab !== SW_TAB_ID) verdict = "wait";
+        }
+        if (verdict === "done") { window.__swWaitStart = 0; waitingUi(false); showAlready(); return; }
+        if (verdict === "wait") {
+          // Another tab is sending this exact request. Re-check every 1.2 s, counted in real elapsed time. The cap is
+          // longer than the mark's lifetime, so a stale mark always expires first and then this tab sends.
+          if (!window.__swWaitStart) window.__swWaitStart = Date.now();
+          if (Date.now() - window.__swWaitStart <= GATE_WAIT_CAP_MS) {
+            waitingUi(true);
+            setTimeout(function () { try { form.requestSubmit(); } catch (e7) {} }, 1200);
+          } else {
+            window.__swWaitStart = 0; waitingUi(false);
+            statusEl.className = "status-msg err";
+            statusEl.textContent = "Still waiting on the other tab. Tap Confirm & Submit again.";
+          }
+          return;
+        }
+        window.__swWaitStart = 0; waitingUi(false);
+      }
+      function runSend() {
+      window.__swReceiptInFlight = true;
+      var receiptId = window.__swReceiptId;
+      if (!receiptId) {
+        receiptId = window.__swReceiptId = (function () { try { if (crypto.randomUUID) return crypto.randomUUID().replace(/-/g, ""); } catch (e) {} return String(Date.now()) + Math.random().toString(36).slice(2, 10); })();
+      }
       submitBtn.disabled = true;
       submitBtn.textContent = "Sending…";
       statusEl.textContent = "";
@@ -1501,17 +1566,21 @@
         "Source: " + sourceLine,
         "Landing path: " + landingPath,
         "Referrer: " + referrerLine,
-        "Summary: " + (summary || "(no chat context)")
+        "Summary: " + (summary || "(no chat context)"),
+        "Request ID: " + receiptId
       ];
       var testSend = isPreviewTest();
       if (testSend) lines.unshift("TEST SUBMISSION: do not contact. For verification only.");
       track("tap_request");
-      window.swTalk({
+      return window.swTalk({
         from: name + " (SuperWho home page)",
         text: lines.join("\n"),
         test: testSend
       }).then(function (res) {
         if (res && res.ok === false) throw new Error(res.error || "send failed");
+        try { sessionStorage.setItem("sw_receipt_done", receiptId); } catch (err) {}
+        try { if (swLogic.receiptRelease) { var g2 = readGate(); swLogic.receiptRelease(g2, personKey, SW_TAB_ID, true, receiptId, Date.now()); writeGate(g2); } } catch (err) {}
+        window.__swReceiptInFlight = false;
         submitBtn.disabled = false;
         submitBtn.textContent = "Confirm & Submit";
         form.hidden = true;
@@ -1519,10 +1588,34 @@
         var testNote = res && res.test ? " This was logged as a test, so no alert was sent." : "";
         receiptText.textContent = "We got your request. Grace, one of Jim's SuperWho AI team members, will follow up." + testNote;
       }).catch(function () {
+        window.__swReceiptInFlight = false; // same Request ID is reused on retry, so Grace's side can de-duplicate
+        try { if (swLogic.receiptRelease) { var g3 = readGate(); swLogic.receiptRelease(g3, personKey, SW_TAB_ID, false, receiptId, Date.now()); writeGate(g3); } } catch (err) {}  // failure: clear the mark so a retry works
         submitBtn.disabled = false;
         submitBtn.textContent = "Confirm & Submit";
         statusEl.className = "status-msg err";
         statusEl.textContent = "That did not go through. Please try again in a moment.";
+      });
+      }   // end runSend (its promise never rejects)
+      if (!useLocks) { runSend(); return; }
+      // Web Locks: one lock per request, held from the check through the end of the send, across every tab of this
+      // browser. The lock goes away by itself if a tab closes, so there is no stale "in flight" state.
+      var LOCK_NAME = "sw_receipt:" + personKey;
+      window.__swReceiptInFlight = true;
+      function afterLock() {
+        if (swLogic.receiptDone(readGate(), personKey, SW_TAB_ID, Date.now())) { window.__swReceiptInFlight = false; waitingUi(false); showAlready(); return null; }
+        waitingUi(false);
+        return runSend().then(function () { return new Promise(function (r) { setTimeout(r, 400); }); });   // let the other tab see the write
+      }
+      navigator.locks.request(LOCK_NAME, { ifAvailable: true }, function (lock) {
+        if (lock) return afterLock();
+        waitingUi(true);                         // another tab holds it: it is sending this exact request now
+        var o2 = {}, abortTimer = null;
+        if (typeof AbortController !== "undefined") { var ac2 = new AbortController(); o2.signal = ac2.signal; abortTimer = setTimeout(function () { ac2.abort(); }, 90000); }
+        return navigator.locks.request(LOCK_NAME, o2, function () { if (abortTimer) clearTimeout(abortTimer); return afterLock(); });
+      }).catch(function () {
+        window.__swReceiptInFlight = false; waitingUi(false);
+        statusEl.className = "status-msg err";
+        statusEl.textContent = "Still waiting on the other tab. Tap Confirm & Submit again.";
       });
     });
 
@@ -1559,6 +1652,12 @@
   var END_SILENCE_MS = logic.END_SILENCE_MS || 2300;
   var talkStage = 0;
   var lineOfWork = "";
+  // Dec 16 path fixes: a skipped stage question counts as handled, so the flow moves on.
+  var workSkipped = false, painSkipped = false, fixedSkipped = false;
+  var lastSummaryShown = "", reofferPending = false;
+  function currentStage() {
+    return !(lineOfWork || workSkipped) ? "work" : (!(painPoint || painSkipped) ? "pain" : (!(ifFixed || fixedSkipped) ? "fixed" : "free"));
+  }
   var painPoint = "";
   var ifFixed = "";
   var visitorMessages = []; // last visitor chat turns, for the Get your Who summary
@@ -1577,8 +1676,9 @@
   function updateLiveStatus(msg) {
     if (liveStatus) liveStatus.textContent = msg || "";
     if (liveTalk) {
-      if (listening) liveTalk.textContent = "Listening… tap to stop";
-      else if (busy) liveTalk.textContent = "Thinking…";
+      if (busy) liveTalk.textContent = "Thinking…";
+      else if (isSpeakingNow()) liveTalk.textContent = "Tap to interrupt";
+      else if (listening) liveTalk.textContent = "Listening… tap to stop";
       else liveTalk.textContent = "Tap to talk";
     }
   }
@@ -1590,8 +1690,41 @@
     if (!isSpeakingNow()) { try { cb(); } catch (err) {} return; }
     speakIdleCbs.push(cb);
   }
+  // Bot-voice tracking for the echo filter: the last few things the bot said
+  // aloud, and when it last finished, so its own voice is never transcribed.
+  var recentBot = [];
+  var lastSpeakEndAt = 0;
+  var echoDropped = 0;
+  var bargeCount = 0;
+  var queuedMsg = "";
+  var micHeardAny = false;
+  var micWatchTimer = null;
+  // Default is BUTTON-ONLY: the mic is off while the bot talks (so it can never hear itself) and the
+  // visitor taps "Tap to interrupt". ?barge=1 in the URL opts in to talking over the bot by voice.
+  // Nothing is stored: the URL decides, every time.
+  var DEFAULT_BARGE_IN = false;
+  var BARGE_IN = DEFAULT_BARGE_IN;
+  try {
+    var bq = /[?&]barge=([01])\b/.exec(location.search);
+    if (bq) BARGE_IN = bq[1] === "1";
+    try { localStorage.removeItem("sw_barge"); } catch (e2) {}   // clear the old persisted setting
+  } catch (err) {}
+  var speechWasOn = false;     // true once the bot has actually spoken; cleared when that speech ends
+  function rememberBotSpeech(t) {
+    // Echo is compared against the bot's LAST line only (older lines cannot be playing now).
+    recentBot = [String(t || "")];
+    speechWasOn = true;
+  }
+  function newRequestId() {
+    var r = "";
+    try { r = crypto.randomUUID ? crypto.randomUUID() : ""; } catch (err) {}
+    if (!r) r = String(Date.now()) + "-" + Math.random().toString(36).slice(2, 10);
+    return r.replace(/[^A-Za-z0-9_-]/g, "");
+  }
   function flushSpeakIdle() {
     if (isSpeakingNow()) return;
+    // The echo window starts when speech actually ends, not on every idle poll.
+    if (speechWasOn) { speechWasOn = false; lastSpeakEndAt = Date.now(); }
     var cbs = speakIdleCbs.slice();
     speakIdleCbs = [];
     cbs.forEach(function (cb) { try { cb(); } catch (err) {} });
@@ -1662,6 +1795,27 @@
   var ttsUrl = null;
   var ttsPlaying = false;
 
+  // iOS Safari only allows an <audio> element to start playing when play() is
+  // called synchronously inside a real user gesture; calling it later, after an
+  // async TTS fetch resolves, is silently blocked. So this element is created
+  // and unlocked (muted play of a silent clip) directly inside gesture handlers
+  // (mic tap, voice toggle, talk tap, form submit), then reused for every later
+  // TTS chunk by swapping .src -- never replaced with a fresh `new Audio()`.
+  var primedAudioEl = null;
+  var SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+  function primeAudioForIOS() {
+    if (primedAudioEl) return primedAudioEl;
+    try {
+      var a = new Audio();
+      a.setAttribute("playsinline", "true");
+      a.src = SILENT_WAV;
+      var p = a.play();
+      if (p && p.catch) p.catch(function () {});
+      primedAudioEl = a;
+    } catch (err) {}
+    return primedAudioEl;
+  }
+
   function stopTtsAudio() {
     ttsPlaying = false;
     if (ttsAudio) {
@@ -1670,10 +1824,10 @@
         ttsAudio.onerror = null;
         ttsAudio.onplay = null;
         ttsAudio.pause();
-        ttsAudio.removeAttribute("src");
-        ttsAudio.load();
       } catch (err) {}
-      ttsAudio = null;
+      // Don't null out or reset .src on the primed element: iOS's playback
+      // unlock is tied to that specific element instance, and tearing it down
+      // here would mean the next TTS chunk needs a fresh gesture to play again.
     }
     if (ttsUrl) { try { URL.revokeObjectURL(ttsUrl); } catch (err) {} ttsUrl = null; }
   }
@@ -1763,6 +1917,40 @@
     var t = buf.replace(/\s+/g, " ").trim();
     if (t) parts.push(t);
     return parts.length ? parts : [text];
+  }
+
+  // The TTS endpoint plays best under ~600 chars per request. A long reply used
+  // to be silently truncated there and the rest just never spoken; instead,
+  // split it into playable chunks on sentence (or, failing that, word)
+  // boundaries and queue them so nothing the visitor was told gets dropped.
+  var TTS_CHUNK_LIMIT = 600;
+  function chunkForTts(text, maxLen) {
+    var sentences = splitSentences(text);
+    var chunks = [];
+    var buf = "";
+    sentences.forEach(function (s) {
+      if (s.length > maxLen) {
+        if (buf) { chunks.push(buf); buf = ""; }
+        var rest = s;
+        while (rest.length > maxLen) {
+          var cut = rest.lastIndexOf(" ", maxLen);
+          if (cut <= 0) cut = maxLen;
+          chunks.push(rest.slice(0, cut).trim());
+          rest = rest.slice(cut).trim();
+        }
+        if (rest) buf = rest;
+        return;
+      }
+      var candidate = buf ? buf + " " + s : s;
+      if (candidate.length > maxLen) {
+        chunks.push(buf);
+        buf = s;
+      } else {
+        buf = candidate;
+      }
+    });
+    if (buf) chunks.push(buf);
+    return chunks.length ? chunks : [text];
   }
 
   function scoreVoice(v) {
@@ -1874,16 +2062,10 @@
     });
   }
 
-  function speakEleven(cleaned, gen, onDone, panelOpts) {
-    panelOpts = panelOpts || {};
-    var text = cleaned.length > 600 ? cleaned.slice(0, 600) : cleaned;
-    var cued = false;
-    function startCues() {
-      if (cued || gen !== speakGen) return;
-      cued = true;
-      if (panelOpts.cue && panelOpts.cue.length) cuePanels(panelOpts.cue);
-      if (panelOpts.spread && panelOpts.spread.length) schedulePanelsOverAudio(ttsAudio, panelOpts.spread, gen);
-    }
+  // Plays one already-chunked piece of text through the TTS API, reusing the
+  // single primed <audio> element so iOS's gesture-unlock stays valid across
+  // chunks (swap .src, never construct a fresh Audio() mid-sequence).
+  function speakElevenChunk(text, gen, onDone, startCues) {
     fetch(TTS_API, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -1899,34 +2081,50 @@
       if (typ && typ.indexOf("audio") !== 0 && typ.indexOf("octet-stream") === -1) throw new Error("not-audio");
       stopTtsAudio();
       ttsUrl = URL.createObjectURL(blob);
-      ttsAudio = new Audio(ttsUrl);
+      ttsAudio = primeAudioForIOS() || new Audio();
+      ttsAudio.src = ttsUrl;
       ttsAudio.onplay = function () { ttsPlaying = true; syncOrb(); startCues(); };
       ttsAudio.onended = function () {
         ttsPlaying = false;
         if (onDone) onDone();
         else { speakPending = false; syncOrb(); flushSpeakIdle(); }
       };
-      ttsAudio.onerror = function () { ttsPlaying = false; syncOrb(); fallbackDevice(cleaned, gen, onDone); };
+      ttsAudio.onerror = function () { ttsPlaying = false; syncOrb(); fallbackDevice(text, gen, onDone); };
       var p = ttsAudio.play();
       if (p && p.then) {
-        p.then(function () { ttsPlaying = true; syncOrb(); startCues(); }).catch(function () { fallbackDevice(cleaned, gen, onDone); });
+        p.then(function () { ttsPlaying = true; syncOrb(); startCues(); }).catch(function () { fallbackDevice(text, gen, onDone); });
       } else {
         ttsPlaying = true; syncOrb(); startCues();
       }
     }).catch(function () {
       if (gen !== speakGen) return;
-      if (panelOpts.cue && panelOpts.cue.length) cuePanels(panelOpts.cue);
-      if (panelOpts.spread && panelOpts.spread.length) {
-        panelOpts.spread.forEach(function (view, i) {
-          var t = setTimeout(function () {
-            if (gen !== speakGen) return;
-            try { if (window.SuperWhoPanels) window.SuperWhoPanels.show(view); } catch (err) {}
-          }, 400 + i * 3200);
-          panelTimers.push(t);
-        });
-      }
-      fallbackDevice(cleaned, gen, onDone);
+      startCues();
+      fallbackDevice(text, gen, onDone);
     });
+  }
+
+  function speakEleven(cleaned, gen, onDone, panelOpts) {
+    panelOpts = panelOpts || {};
+    var chunks = chunkForTts(cleaned, TTS_CHUNK_LIMIT);
+    var cued = false;
+    function startCues() {
+      if (cued || gen !== speakGen) return;
+      cued = true;
+      if (panelOpts.cue && panelOpts.cue.length) cuePanels(panelOpts.cue);
+      if (panelOpts.spread && panelOpts.spread.length) schedulePanelsOverAudio(ttsAudio, panelOpts.spread, gen);
+    }
+    function playFrom(idx) {
+      if (gen !== speakGen || !voiceOn || !isConversationOpen()) { speakPending = false; syncOrb(); return; }
+      if (idx >= chunks.length) {
+        if (onDone) onDone();
+        else { speakPending = false; syncOrb(); flushSpeakIdle(); }
+        return;
+      }
+      // Only the first chunk fires the panel cues, so they land at the start
+      // of the reply, not re-fired on every chunk boundary.
+      speakElevenChunk(chunks[idx], gen, function () { playFrom(idx + 1); }, idx === 0 ? startCues : function () {});
+    }
+    playFrom(0);
   }
 
   function speakSequence(parts, gen, idx, partMap) {
@@ -1970,6 +2168,7 @@
     var parts = (opts && opts.parts && opts.parts.length) ? opts.parts : null;
     var cleaned = stripForSpeech(parts ? parts.join(" ") : text);
     if (!cleaned) { revealWithoutSpeech(); return; }
+    rememberBotSpeech(cleaned);
     if (!parts || !parts.length) parts = splitSentences(cleaned);
     var partMap = (logic.assignPanelsToParts && panels.length) ? logic.assignPanelsToParts(parts, panels) : {};
     speakGen += 1;
@@ -1989,6 +2188,7 @@
   }
 
   function syncOrb() {
+    if (isSpeakingNow()) speechWasOn = true;
     var speaking = false;
     try {
       speaking = !!ttsPlaying || !!(window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending));
@@ -2008,9 +2208,9 @@
     if (speaking) { /* wait for onended */ }
     else flushSpeakIdle();
     if (liveTalk) {
-      if (listening) liveTalk.textContent = "Listening… tap to stop";
-      else if (busy) liveTalk.textContent = "Thinking…";
-      else if (speaking) liveTalk.textContent = "Speaking…";
+      if (busy) liveTalk.textContent = "Thinking…";
+      else if (speaking) liveTalk.textContent = "Tap to interrupt";
+      else if (listening) liveTalk.textContent = "Listening… tap to stop";
       else liveTalk.textContent = "Tap to talk";
     }
   }
@@ -2039,7 +2239,35 @@
     if (liveLog) liveLog.scrollTop = liveLog.scrollHeight;
   }
 
+  // Voice capture failed or heard nothing: put a visible text box up so the
+  // visitor can keep going by typing, without any extra taps.
+  function showTextFallback(message) {
+    try {
+      if (liveForm) liveForm.hidden = false;
+      var tt = document.getElementById("liveTypeToggle");
+      if (tt) tt.hidden = true;
+      liveActive = true;
+      if (message) updateLiveStatus(message);
+      if (liveStatus && message) liveStatus.textContent = message;
+      if (liveInput && !(listening || recOpen)) { try { liveInput.focus(); } catch (err) {} }
+      if (typeof input !== "undefined" && input && panel && panel.classList.contains("open")) { try { input.focus(); } catch (err) {} }
+      window.__swTextFallbackShown = (window.__swTextFallbackShown || 0) + 1;
+    } catch (err) {}
+  }
+  function clearMicWatch() { if (micWatchTimer) { clearTimeout(micWatchTimer); micWatchTimer = null; } }
+  function armMicWatch() {
+    clearMicWatch();
+    micHeardAny = false;
+    micWatchTimer = setTimeout(function () {
+      micWatchTimer = null;
+      if (!micHeardAny && recOpen) {
+        if (busy || isSpeakingNow()) { armMicWatch(); return; }
+        showTextFallback("I'm not hearing anything yet. You can type your answer below instead.");
+      }
+    }, 12000);
+  }
   function resetMicUi() {
+    clearMicWatch();
     listening = false;
     micBtn.classList.remove("is-listening");
     micBtn.setAttribute("aria-pressed", "false");
@@ -2139,8 +2367,15 @@
     if (rec) rec.hidden = true;
     if (formEl) formEl.hidden = false;
   }
-  function applyForm(data) {
+  // The actual Grace handoff: fills the request card fields and reveals it.
+  // Only ever called after the visitor has explicitly consented (see
+  // stageHandoff/confirmHandoff below), or from a button the visitor tapped
+  // themselves (openFallbackForm) -- never silently from gathered slots.
+  function applyFormReal(data) {
     if (!data) return;
+    // A fresh, consented handoff is a new request: it must not be blocked by an
+    // earlier receipt in this same tab (retries of the SAME request keep their id).
+    try { if (sessionStorage.getItem("sw_receipt_done")) { sessionStorage.removeItem("sw_receipt_done"); window.__swReceiptId = null; window.__swReceiptInFlight = false; } } catch (err) {}
     if (data.name) { slots.name = data.name; setField("name", data.name); }
     if (data.email) { slots.email = data.email; setField("email", data.email); }
     if (data.phone) { slots.phone = data.phone; setField("phone", data.phone); }
@@ -2152,6 +2387,58 @@
     }
     openRequestCard();
   }
+
+  var awaitingHandoffConsent = false;
+  var pendingHandoffData = null;
+
+  function summarizeForHandoff(data) {
+    var lines = [];
+    if (lineOfWork) lines.push("Line of work: " + clipText(lineOfWork, 80));
+    if (painPoint) lines.push("Toughest part: " + clipText(painPoint, 100));
+    if (ifFixed) lines.push("What fixing it would change: " + clipText(ifFixed, 100));
+    if (data.name) lines.push("Name: " + data.name);
+    if (data.business) lines.push("Business: " + data.business);
+    if (data.need) lines.push("What you need help with: " + clipText(data.need, 120));
+    if (data.email) lines.push("Email: " + data.email);
+    if (data.phone) lines.push("Phone: " + data.phone);
+    lines = lines.map(function (l) { return String(l).replace(/[\s.!?,;:]+$/, ""); });
+    return "Here's what I've got from our chat: " + lines.join(". ") + ". Want me to send that to our team so Grace can follow up?";
+  }
+
+  // Stages the Get your Who handoff instead of silently opening the request
+  // card: shows the visitor a summary of the conversation and asks for
+  // explicit consent before Grace (an AI team member, not a human) gets it.
+  function stageHandoff(data) {
+    if (!data || awaitingHandoffConsent || formOffered) return;
+    var summary = summarizeForHandoff(data);
+    if (reofferPending && summary === lastSummaryShown) return; // nothing new to confirm
+    reofferPending = false;
+    lastSummaryShown = summary;
+    pendingHandoffData = data;
+    awaitingHandoffConsent = true;
+    formOffered = true;
+    add(summary, "bot");
+    speak(summary);
+  }
+  function applyForm(data) {
+    stageHandoff(data);
+  }
+  function isAffirmative(msg) {
+    return /^\s*(yes|yeah|yep|yup|sure|ok(ay)?|go ahead|please do|sounds good|do it|send it|that works)\b/i.test(msg || "");
+  }
+  function isNegative(msg) {
+    return /^\s*(no|nah|not yet|hold off|wait|not now)\b/i.test(msg || "");
+  }
+  function confirmHandoff() {
+    if (!pendingHandoffData) return;
+    applyFormReal(pendingHandoffData);
+    awaitingHandoffConsent = false;
+    pendingHandoffData = null;
+  }
+  function declineHandoff() {
+    awaitingHandoffConsent = false;
+    pendingHandoffData = null;
+  }
   function guessWeeds(text) {
     var t = (text || "").toLowerCase();
     if (/follow[- ]?up|lead|inquir|missed lead/.test(t)) return "Lead gen";
@@ -2160,19 +2447,24 @@
     if (/operat|back office|tools|juggl|admin|calendar|email/.test(t)) return "Operations / back office";
     return "";
   }
-  function harvest(text) {
+  function harvest(text, fromBot) {
     if (!text) return;
     var email = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
     if (email) slots.email = email[0];
     var phone = text.match(/(?:\+?1[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}/);
     if (phone && phone[0].replace(/\D/g, "").length >= 10) slots.phone = phone[0].trim();
-    var nameM = text.match(/\b(?:my name is|this is|i am|i'm)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2})\b/);
-    if (nameM) slots.name = nameM[1].trim();
+    var nameFound = logic.extractName ? logic.extractName(text) : "";
+    if (nameFound) slots.name = nameFound;
+    if (fromBot) return; // Dec 16: the bot's own reply never sets the visitor's business, need or weeds
     var bizM = text.match(/\b(?:my business is|the business is|i run(?: a| an)?|i have(?: a| an)?)\s+([^.,\n]{2,80})/i);
     if (bizM) {
       var biz = bizM[1].trim().replace(/\s+and\b[\s\S]*$/i, "").trim();
       if (biz && !/follow-?ups|leads|drowning/i.test(biz)) slots.business = biz.charAt(0).toUpperCase() + biz.slice(1);
     }
+    // Dec 16 fix: the bot's own reply never sets what the visitor needs or where they're stuck.
+    // The leaked note "I need to flag something: the data in this prompt ..." matched "i need" here
+    // and was prefilled into the request card's need field and the summary.
+    if (fromBot) return;
     var needM = text.match(/\b(?:i need|what i need is|i want help with)\s+([^.]{5,200})/i);
     if (needM) slots.need = needM[1].trim();
     else if (!slots.need && /drowning|follow-?ups|missed leads|inquir/i.test(text) && text.length < 400) {
@@ -2181,20 +2473,36 @@
     var weeds = guessWeeds(text);
     if (weeds) slots.weeds = weeds;
   }
-  function maybeOfferForm(force) {
+  function maybeOfferForm(force, ctx) {
     if (!force && formOffered) return;
-    if (!slots.name || !slots.need) return;
+    if (!force) {
+      // Dec 16 fix: never summarize before discovery: line of work and the toughest part must be
+      // answered or skipped, and "what would change" answered or skipped, unless this very turn is
+      // the visitor handing over their contact details (they want to wrap up).
+      if (!((lineOfWork || workSkipped) && (painPoint || painSkipped))) return;
+      if (!(ifFixed || fixedSkipped || (ctx && ctx.contactTurn))) return;
+    }
+    if (!slots.name) return;
     if (!slots.email && !slots.phone) return;
+    if (!slots.need) {
+      // Skipped pain question: a clean, non-empty need so the card can still open.
+      slots.need = painPoint ? clipText(painPoint, 400) : (logic.GENERAL_NEED || "General SuperWho inquiry");
+    }
     if (!slots.business) slots.business = "Not given yet";
     if (!slots.weeds) slots.weeds = "Other";
-    applyForm({
+    var data = {
       name: slots.name,
       email: slots.email,
       phone: slots.phone,
       business: slots.business,
       need: slots.need,
       weeds: slots.weeds
-    });
+    };
+    // force=true means an explicit visitor action (e.g. a dedicated "Get your
+    // Who" button) asked for this directly, which is itself the consent;
+    // the auto-harvested path still stages a summary and asks first.
+    if (force) applyFormReal(data);
+    else applyForm(data);
   }
   function maybeCardsFromText(text) {
     var t = (text || "").toLowerCase();
@@ -2244,25 +2552,35 @@
     if (s.length <= n) return s;
     return s.slice(0, n).replace(/\s+\S*$/, "") + "...";
   }
-  function workReflectionPrompt(work) {
-    if (logic.workReflectionPrompt) return logic.workReflectionPrompt(work);
-    return "You just asked what line of work they are in. They said: \"" + clipText(work, 220) + "\". Give a short, genuine reflection that shows you heard them. Then ask exactly: What's the toughest part of your work right now? One question only. Do not start a demo yet. Visitor: " + clipText(work, 180);
+  function workReflectionPrompt(work, voiceMode) {
+    if (logic.workReflectionPrompt) return logic.workReflectionPrompt(work, voiceMode);
+    return "You just asked what line of work they are in. They said: \"" + clipText(work, 220) + "\". Give a short, genuine reflection that shows you heard them. Then ask exactly: What's the toughest part of your work right now? One question only. Do not start a demo yet. Keep it short. Visitor: " + clipText(work, 180);
   }
-  function painAckPrompt(work, pain) {
-    if (logic.painAckPrompt) return logic.painAckPrompt(work, pain);
-    return "The visitor's line of work is: \"" + clipText(work, 180) + "\". They said the toughest part is: \"" + clipText(pain, 220) + "\". Give a brief, warm acknowledgement that reflects what they actually said. Then ask exactly: And if that got fixed, what would change for you? One question only. Do not start a demo yet. Visitor: " + clipText(pain, 180);
+  function painAckPrompt(work, pain, voiceMode) {
+    if (logic.painAckPrompt) return logic.painAckPrompt(work, pain, voiceMode);
+    return "The visitor's line of work is: \"" + clipText(work, 180) + "\". They said the toughest part is: \"" + clipText(pain, 220) + "\". Give a brief, warm acknowledgement that reflects what they actually said. Then ask exactly: And if that got fixed, what would change for you? One question only. Do not start a demo yet. Keep it short. Visitor: " + clipText(pain, 180);
   }
-  function demoPrompt(work, pain, change) {
-    if (logic.demoPrompt) return logic.demoPrompt(work, pain, change);
-    return "Their line of work is: \"" + clipText(work, 180) + "\". The toughest part is: \"" + clipText(pain, 220) + "\". If that got fixed, they said: \"" + clipText(change, 220) + "\". The SuperWho page is only the foot in the door. Demo a full SuperWho dashboard and team, tailored to their work and pain. End with one question and Get your Who. Never promise specific results. No em dashes. Visitor: " + clipText(change, 180);
+  function demoPrompt(work, pain, change, voiceMode) {
+    if (logic.demoPrompt) return logic.demoPrompt(work, pain, change, voiceMode);
+    return "Their line of work is: \"" + clipText(work, 180) + "\". The toughest part is: \"" + clipText(pain, 220) + "\". If that got fixed, they said: \"" + clipText(change, 220) + "\". The SuperWho page is only the foot in the door. Demo a full SuperWho dashboard and team, tailored to their work and pain. End with one question and Get your Who. Never promise specific results. No em dashes. Keep it short, especially if spoken aloud. Visitor: " + clipText(change, 180);
+  }
+  function directAnswerPrompt(msg, work, pain, change, voiceMode) {
+    if (logic.directAnswerPrompt) return logic.directAnswerPrompt(msg, work, pain, change, voiceMode);
+    return "The visitor asked directly: \"" + clipText(msg, 220) + "\". Answer their actual question first, directly and honestly, instead of forcing the next scripted question. Keep it short, especially if spoken aloud. Visitor: " + clipText(msg, 180);
+  }
+  function looksLikeDirectQuestion(msg) {
+    if (logic.looksLikeDirectQuestion) return logic.looksLikeDirectQuestion(msg);
+    return /\b(how do i get started|what would you do first|how does (this|it) work)\b/i.test(String(msg || ""));
   }
   function resumeListening() {
-    if (liveActive) whenSpeakIdle(function () { tryStartMic(); });
+    if (!liveActive) return;
+    if (BARGE_IN) setTimeout(function () { tryStartMic(); }, 0); // listen right away (after this turn's busy flag clears) so the visitor can talk over the bot
+    else whenSpeakIdle(function () { tryStartMic(); });
   }
 
   // Server allows up to 4,000 chars; we cap client-side with headroom so a
   // last-second prompt-text tweak never trips the server limit again.
-  var OUTBOUND_CAP = 3800;
+  var OUTBOUND_CAP = 3950; // the server accepts up to 4,000 characters
 
   // Shrinks the visitor's own quoted answers (never drops them outright) so
   // the assembled prompt fits under OUTBOUND_CAP. Quoted spans are the
@@ -2320,7 +2638,9 @@
   }
   function openFallbackForm() {
     track("tap_request");
-    applyForm({
+    // The visitor tapped a button to send this themselves: that tap is the
+    // explicit consent, so this goes straight through, not via stageHandoff.
+    applyFormReal({
       name: slots.name,
       email: slots.email,
       phone: slots.phone,
@@ -2330,40 +2650,141 @@
     });
   }
 
-  function sendMessage(msg) {
+  function sendMessage(msg, sendOpts) {
+    sendOpts = sendOpts || {};
     msg = (msg || "").trim();
-    if (!msg || busy) return;
-    stopListening({ silent: true });
+    if (!msg) return;
+    if (busy) {
+      // Never lose what the visitor said: hold it and send it as soon as the
+      // current turn finishes.
+      queuedMsg = (queuedMsg ? queuedMsg + " " : "") + msg;
+      return;
+    }
+    if (!sendOpts.fromVoice) stopListening({ silent: true }); // a voice turn keeps the mic open so nothing said while the reply is pending is lost
+
+    // Explicit-consent handoff gate: if we just asked "want me to send that
+    // to our team so Grace can follow up?", a yes/no is handled locally and
+    // never silently opens the request card without this round trip.
+    if (awaitingHandoffConsent) {
+      if (isAffirmative(msg)) {
+        input.value = ""; add(msg, "me");
+        confirmHandoff();
+        // Nothing is sent yet: confirmHandoff only fills and opens the card.
+        // The send happens on Confirm & Submit, whose success path shows the receipt.
+        var okMsg = logic.HANDOFF_CHECK_CARD || "Great. I've filled in your request card. Take a quick look, and if it all looks right, tap Confirm and Submit.";
+        add(okMsg, "bot");
+        speak(okMsg);
+        return;
+      }
+      if (isNegative(msg)) {
+        input.value = ""; add(msg, "me");
+        declineHandoff();
+        var contMsg = "No problem, let's keep talking.";
+        add(contMsg, "bot");
+        speak(contMsg);
+        return;
+      }
+      // Anything else: drop the consent gate and let the message flow normally
+      // below, rather than forcing a yes/no answer out of them. Dec 16 fix: if that turn changes
+      // what we know (an answer to a remaining question), the updated summary is shown again so
+      // "yes" still opens the prefilled card.
+      formOffered = false;
+      reofferPending = true;
+      declineHandoff();
+    }
+
     busy = true; syncOrb(); input.value = ""; add(msg, "me");
-    visitorMessages.push(clipText(msg, 300));
-    if (visitorMessages.length > 4) visitorMessages = visitorMessages.slice(-4);
-    harvest(msg);
+    var requestId = newRequestId();
+    harvest(msg); // emails, phone numbers and names are useful whatever kind of turn this is
     maybeCardsFromText(msg);
     var pending = add("…", "bot");
     var rawVisitorMsg = msg;
     var outbound = msg;
-    if (talkStage === 1) {
-      lineOfWork = msg;
-      if (!slots.business) slots.business = clipText(msg, 80);
-      talkStage = 2;
-      outbound = workReflectionPrompt(lineOfWork);
+    var voiceMode = voiceOn;
+    // Context-aware turns: the visitor's text is always passed through. While a
+    // scripted question is pending, the same single chat call tells us (with a
+    // [[turn:answer|side|both]] tag at the start of the reply) whether the
+    // visitor answered it, asked a side question, or both. The slot is only
+    // filled after the reply, and only when the tag says it was an answer, so a
+    // real answer is never discarded because of the words in it.
+    var turnStage = currentStage();
+    // Dec 16 path fixes, decided from the visitor's own words before the chat call:
+    var turnSkip = turnStage !== "free" && !!(logic.isSkipRequest && logic.isSkipRequest(msg));
+    var turnCorrection = (lineOfWork && !turnSkip && logic.extractCorrection) ? logic.extractCorrection(msg) : null;
+    var turnSplit = (turnStage === "work" && !turnSkip && logic.splitWorkAndPain) ? logic.splitWorkAndPain(msg) : null;
+    if (turnCorrection) {
+      // "Actually, sorry, it's a pressure washing business." updates the stored business right away.
+      lineOfWork = turnCorrection.business;
+      slots.business = clipText(turnCorrection.business, 80);
+    }
+    if (turnStage !== "free" && logic.stagePrompt) {
+      if (turnSkip && (turnStage === "work" || turnStage === "pain") && logic.skipPrompt) {
+        outbound = logic.skipPrompt(turnStage, msg, lineOfWork, voiceMode);
+      } else if (turnSplit) {
+        // Line of work and the toughest part in one answer: acknowledge the pain and ask what would change.
+        outbound = logic.stagePrompt("pain", msg, turnSplit.work, "", voiceMode);
+      } else {
+        outbound = logic.stagePrompt(turnStage, msg, lineOfWork, painPoint, voiceMode);
+      }
+      talkStage = talkStage || 1;
       protocolSent = true;
-    } else if (talkStage === 2) {
-      painPoint = msg;
-      if (!slots.need) slots.need = clipText(msg, 400);
-      talkStage = 3;
-      outbound = painAckPrompt(lineOfWork, painPoint);
-      protocolSent = true;
-    } else if (talkStage === 3) {
-      ifFixed = msg;
-      talkStage = 4;
-      outbound = demoPrompt(lineOfWork, painPoint, ifFixed);
+    } else if (looksLikeDirectQuestion(msg)) {
+      talkStage = talkStage || 1;
+      outbound = directAnswerPrompt(msg, lineOfWork, painPoint, ifFixed, voiceMode);
       protocolSent = true;
     } else if (!protocolSent) {
       var mini = MINI_HINT;
       var prefix = (PREVIEW_HINT.length + msg.length) <= 1000 ? PREVIEW_HINT : mini;
       if ((prefix.length + msg.length) <= 1000) outbound = prefix + msg;
       protocolSent = true;
+    }
+    function commitTurn(tag) {
+      if (turnSkip) {
+        // A skipped question is handled: the flow moves on and nothing is stored for it.
+        if (turnStage === "work") workSkipped = true;
+        else if (turnStage === "pain") painSkipped = true;
+        else if (turnStage === "fixed") fixedSkipped = true;
+        return;
+      }
+      if (turnCorrection) return; // a correction updates the business; it never fills the pending stage
+      if (turnSplit && !lineOfWork && !painPoint) {
+        lineOfWork = turnSplit.work;
+        if (!slots.business) slots.business = clipText(turnSplit.work, 80);
+        painPoint = turnSplit.pain;
+        if (!slots.need) slots.need = clipText(turnSplit.pain, 400);
+        talkStage = 3;
+        visitorMessages.push(clipText(rawVisitorMsg, 300));
+        if (visitorMessages.length > 4) visitorMessages = visitorMessages.slice(-4);
+        return;
+      }
+      if (tag === "side") return; // a side question never fills or advances a stage
+      // Dec 16 fix: a message that only gives contact details or wraps up ("My name is ... and my
+      // email is ... That's everything.") never fills a stage, whatever the tag says. Before, at the
+      // "what would change" stage it was stored as "What fixing it would change".
+      if (logic.isContactOnly && logic.isContactOnly(rawVisitorMsg)) {
+        visitorMessages.push(clipText(rawVisitorMsg, 300));
+        if (visitorMessages.length > 4) visitorMessages = visitorMessages.slice(-4);
+        return;
+      }
+      visitorMessages.push(clipText(rawVisitorMsg, 300));
+      if (visitorMessages.length > 4) visitorMessages = visitorMessages.slice(-4);
+      var val = rawVisitorMsg;
+      if (tag === "both" && logic.splitStatement) {
+        var sp = logic.splitStatement(rawVisitorMsg);
+        if (sp && sp.statement) val = sp.statement;
+      }
+      if (turnStage === "work" && !lineOfWork) {
+        lineOfWork = val;
+        if (!slots.business) slots.business = clipText(val, 80);
+        talkStage = 2;
+      } else if (turnStage === "pain" && !painPoint) {
+        painPoint = val;
+        if (!slots.need) slots.need = clipText(val, 400);
+        talkStage = 3;
+      } else if (turnStage === "fixed" && !ifFixed) {
+        ifFixed = val;
+        talkStage = 4;
+      }
     }
     outbound = capOutbound(outbound, OUTBOUND_CAP);
     var currentOutbound = outbound;
@@ -2379,23 +2800,68 @@
       if (failBox && failBox.parentNode) failBox.parentNode.removeChild(failBox);
       failBox = null;
     }
-    function finishBusy() { busy = false; syncOrb(); }
+    function finishBusy() {
+      busy = false; syncOrb();
+      if (queuedMsg) {
+        var q = queuedMsg; queuedMsg = "";
+        setTimeout(function () { sendMessage(q); }, 300);
+      }
+    }
+    var settled = false;      // one reply per turn, however many retries ran
+    var attemptSeq = 0;       // only the newest attempt may deliver a result
+    var inflight = null;      // AbortController of the newest attempt
+    var REQ_TIMEOUT_MS = 30000;
 
+    var stageAfterTurn = turnStage;
     function finishOk(replyText) {
+      if (settled) return;
+      settled = true;
+      if (turnStage !== "free" && logic.parseTurnTag) {
+        var metaStrip = logic.stripLeadingMetaNote ? logic.stripLeadingMetaNote(replyText) : { text: replyText };
+        var parsedTurn = logic.parseTurnTag(metaStrip.text);
+        var turnTag = parsedTurn.tag || (logic.fallbackTurnKind ? logic.fallbackTurnKind(rawVisitorMsg) : "answer");
+        // Dec 16 fix: a context check or contact-details message never counts as a stage answer,
+        // even if the model tagged it [[turn:answer]] or [[turn:both]].
+        if (logic.isMetaQuestion && logic.isMetaQuestion(rawVisitorMsg) && !(logic.splitStatement && logic.splitStatement(rawVisitorMsg).question && logic.splitStatement(rawVisitorMsg).statement !== rawVisitorMsg)) turnTag = "side";
+        replyText = parsedTurn.text;
+        commitTurn(turnTag);
+        stageAfterTurn = currentStage();
+      } else if (logic.parseTurnTag) {
+        if (logic.stripLeadingMetaNote) replyText = logic.stripLeadingMetaNote(replyText).text;
+        replyText = logic.parseTurnTag(replyText).text; // never show a stray tag
+      }
       clearRetryTimer();
       removeFailBox();
-      var cleanReply = applyReply(replyText || "Sorry, something went wrong. Please try again.");
+      if (!String(replyText || "").trim()) {
+        // The model sent only a tag (or nothing readable): carry on gracefully instead of an error.
+        // Use the stage AFTER this turn was committed: never re-ask the question just answered.
+        replyText = logic.tagOnlyFallback ? logic.tagOnlyFallback(stageAfterTurn) : "Got it. Go ahead, I'm listening.";
+      }
+      var cleanReply = applyReply(replyText);
       setMsg(pending, cleanReply);
-      harvest(cleanReply);
+      harvest(cleanReply, true);
       maybeCardsFromText(msg + " " + cleanReply);
-      maybeOfferForm(false);
+      maybeOfferForm(false, { contactTurn: !!(logic.isContactOnly && logic.isContactOnly(rawVisitorMsg)) });
+      if (!BARGE_IN) {
+        // Button-only mode: the mic closes while the bot talks. Whatever the visitor already said while
+        // the reply was pending is kept and sent as their next message, never dropped.
+        var contText = "";
+        try { contText = (logic.getDisplayText ? logic.getDisplayText(utter) : "").trim(); } catch (e4) {}
+        stopListening({ silent: true });
+        if (contText) {
+          queuedMsg = queuedMsg ? queuedMsg + " " + contText : contText;
+          utter = logic.createUtteranceBuffer ? logic.createUtteranceBuffer() : { finals: [], interim: "" };
+        }
+      }
       speak(cleanReply, { panels: pendingPanels });
       resumeListening();
       finishBusy();
     }
 
-    function postOnce(text) {
-      return fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: text, sessionId: sid }) })
+    function postOnce(text, signal) {
+      var opts = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: text, sessionId: sid, requestId: requestId }) };
+      if (signal) opts.signal = signal;
+      return fetch(API, opts)
         .then(function (r) {
           return r.json().catch(function () { return {}; }).then(function (j) {
             return { status: r.status, ok: r.ok, body: j };
@@ -2486,8 +2952,18 @@
     }
 
     function attempt(text) {
+      if (settled) return;
       busy = true; syncOrb();
-      postOnce(text).then(function (res) {
+      attemptSeq += 1;
+      var mySeq = attemptSeq;
+      if (inflight) { try { inflight.abort(); } catch (err) {} }
+      var ctl = null, tmo = null;
+      try { ctl = window.AbortController ? new AbortController() : null; } catch (err) { ctl = null; }
+      inflight = ctl;
+      if (ctl) tmo = setTimeout(function () { try { ctl.abort(); } catch (err) {} }, REQ_TIMEOUT_MS);
+      postOnce(text, ctl ? ctl.signal : null).then(function (res) {
+        if (tmo) clearTimeout(tmo);
+        if (settled || mySeq !== attemptSeq) return; // a newer attempt owns this turn
         if (res.status === 400 && res.body && res.body.error === "message_too_long" && !sawTooLong) {
           // Silent, one-time, no visible error: resend with just the
           // visitor's own words plus a one-line context instead of the full
@@ -2503,6 +2979,8 @@
         }
         handleFailure(res.status, res.body, false);
       }).catch(function () {
+        if (tmo) clearTimeout(tmo);
+        if (settled || mySeq !== attemptSeq) return;
         handleFailure(null, null, true);
       });
     }
@@ -2535,7 +3013,7 @@
     }
     function finishUtterance(opts) {
       opts = opts || {};
-      var elapsed = END_SILENCE_MS;
+      var elapsed = 1e9; // the wait already happened (or the visitor tapped stop)
       var should = logic.shouldSendUtterance
         ? logic.shouldSendUtterance(utter, elapsed, { userStopped: !!opts.userStopped, listeningEnded: !!opts.listeningEnded })
         : !!(logic.getCommittedText ? logic.getCommittedText(utter) : (utter.finals || []).join(" ").trim());
@@ -2543,32 +3021,56 @@
       if (should) {
         msg = logic.textToSend ? logic.textToSend(utter, { userStopped: !!opts.userStopped }) : (logic.getCommittedText ? logic.getCommittedText(utter) : "");
       }
-      recOpen = false;
+      // A voice turn that is being sent keeps the mic open, so anything the
+      // visitor says while the reply is pending is buffered, not lost.
+      recOpen = !opts.userStopped && !!msg;
       clearSilenceTimer();
       resetMicUi();
       try { if (rec) rec.stop(); } catch (err) {}
       resetUtterance();
-      if (msg) sendMessage(msg);
+      if (msg) sendMessage(msg, { fromVoice: true });
     }
     function armSilenceTimer() {
       clearSilenceTimer();
+      var committedNow = logic.getCommittedText ? logic.getCommittedText(utter) : (utter.finals || []).join(" ").trim();
+      var waitMs = logic.endSilenceMs ? logic.endSilenceMs(committedNow) : END_SILENCE_MS;
       silenceTimer = setTimeout(function () {
         silenceTimer = null;
-        if (!recOpen || busy || !isConversationOpen()) return;
+        if (!recOpen || !isConversationOpen()) return;
+        // Still waiting on the previous reply or the bot is mid-sentence: keep
+        // what the visitor said and check again shortly instead of dropping it.
+        if (busy || (isSpeakingNow() && !BARGE_IN)) { armSilenceTimer(); return; }
         var committed = logic.getCommittedText ? logic.getCommittedText(utter) : (utter.finals || []).join(" ").trim();
         if (!committed || utter.interim) return;
         finishUtterance({ reason: "silence" });
-      }, END_SILENCE_MS);
+      }, waitMs);
     }
     rec.onresult = function (ev) {
-      if (!recOpen || busy) return;
-      if (isSpeakingNow()) return;
+      if (!recOpen) return;
+      micHeardAny = true; clearMicWatch();
+      var speakingNow = isSpeakingNow();
+      var echoWindow = speakingNow || (Date.now() - lastSpeakEndAt < (logic.ECHO_WINDOW_MS || 800));
+      if (speakingNow && !BARGE_IN) return;
+      if (speakingNow && BARGE_IN && logic.isStopCommand) {
+        // A bare "stop" / "wait" is checked on the raw transcript, before the one-word echo filter.
+        var rawAll = "";
+        for (var ri = 0; ri < ev.results.length; ri++) rawAll += " " + (ev.results[ri][0] ? ev.results[ri][0].transcript : "");
+        if (logic.isStopCommand(rawAll, recentBot)) {
+          bargeCount += 1; cancelSpeech(); resetUtterance(); input.value = "";
+          updateLiveStatus("Okay, go ahead.");
+          return;
+        }
+      }
       var results = [];
       for (var i = 0; i < ev.results.length; i++) {
-        results.push({
-          transcript: ev.results[i][0] ? ev.results[i][0].transcript : "",
-          isFinal: !!ev.results[i].isFinal
-        });
+        var tr = ev.results[i][0] ? ev.results[i][0].transcript : "";
+        // Never transcribe the bot's own voice: drop words that match what it
+        // just said, keep whatever the visitor said over or after it.
+        if (echoWindow && logic.stripEcho && recentBot.length) {
+          var se = logic.stripEcho(tr, recentBot, { speaking: speakingNow, inWindow: !speakingNow });
+          if (se.removed) { echoDropped += se.removed; tr = se.text; }
+        }
+        results.push({ transcript: tr, isFinal: !!ev.results[i].isFinal });
       }
       if (logic.applyRecognitionResults) logic.applyRecognitionResults(utter, results);
       else {
@@ -2579,6 +3081,22 @@
           else utter.interim += results[i].transcript;
         }
       }
+      var heard = logic.getDisplayText ? logic.getDisplayText(utter) : "";
+      // Barge-in (only when ?barge=1): needs 3+ fresh words that were recognised with confidence
+      // (a final result, or an interim the engine scored 0.8+). A bare "stop" / "wait" also works
+      // and is not sent as a message. A garbled interim alone never cuts the bot.
+      if (speakingNow && heard && BARGE_IN) {
+        var lastRes = ev.results[ev.results.length - 1];
+        var conf = lastRes && lastRes[0] && typeof lastRes[0].confidence === "number" ? lastRes[0].confidence : 0;
+        var finalsTxt = logic.getCommittedText ? logic.getCommittedText(utter) : "";
+        var sure = (finalsTxt && logic.isBargeIn && logic.isBargeIn(finalsTxt, recentBot)) || (conf >= 0.8 && logic.isBargeIn && logic.isBargeIn(heard, recentBot));
+        if (sure) {
+          bargeCount += 1;
+          cancelSpeech();
+          updateLiveStatus("Go ahead, I'm listening.");
+        }
+      }
+      if (speakingNow && !heard) return; // only the bot's own echo so far
       showUtterance();
       clearSilenceTimer();
       var committed = logic.getCommittedText ? logic.getCommittedText(utter) : (utter.finals || []).join(" ").trim();
@@ -2590,11 +3108,11 @@
       if (recRestarting) return;
       // Keep listening through mid-thought pauses. Do not send on a quick engine stop,
       // and never send a partial transcript.
-      if (recOpen && isConversationOpen() && !busy) {
+      if (recOpen && isConversationOpen()) {
         recRestarting = true;
         setTimeout(function () {
           recRestarting = false;
-          if (!recOpen || !isConversationOpen() || busy) return;
+          if (!recOpen || !isConversationOpen()) return;
           try {
             rec.start();
             listening = true;
@@ -2613,9 +3131,14 @@
       recOpen = false;
       clearSilenceTimer();
       resetMicUi();
+      // Voice capture failed (permission denied, no mic, network): offer typing.
+      showTextFallback(err === "not-allowed" || err === "service-not-allowed"
+        ? "The microphone is blocked here. You can type below instead."
+        : "Voice isn't working right now. You can type below instead.");
     };
     micBtn.onclick = function () {
       if (micBtn.hidden || busy) return;
+      primeAudioForIOS(); // unlock playback now, synchronously inside this tap
       if (listening || recOpen) {
         finishUtterance({ userStopped: true });
         return;
@@ -2627,13 +3150,14 @@
       micBtn.classList.add("is-listening");
       micBtn.setAttribute("aria-pressed", "true");
       micBtn.setAttribute("aria-label", "Stop listening");
-      try { rec.start(); } catch (err) { recOpen = false; resetMicUi(); }
+      try { rec.start(); armMicWatch(); } catch (err) { recOpen = false; resetMicUi(); showTextFallback("Voice isn't available right now. You can type below instead."); }
     };
     }
   }
 
   voiceBtn.onclick = function () {
     if (voiceBtn.hidden) return;
+    primeAudioForIOS();
     setVoice(!voiceOn);
   };
 
@@ -2641,6 +3165,7 @@
     var opening = !panel.classList.contains("open");
     panel.classList.toggle("open");
     if (opening) {
+      primeAudioForIOS(); // the tap that opens the panel is the gesture speakWelcome() relies on
       if (!log.childNodes.length) {
         add(WELCOME, "bot"); talkStage = talkStage || 1;
         speakWelcome();
@@ -2662,13 +3187,13 @@
 
   form.onsubmit = function (e) {
     e.preventDefault();
+    primeAudioForIOS();
     sendMessage(input.value);
   };
 
   function tryStartMic() {
     if (!micBtn || micBtn.hidden) {
-      updateLiveStatus("Type a question below, or allow the microphone to talk.");
-      if (liveInput) liveInput.focus();
+      showTextFallback("Voice isn't available in this browser. Type a message below.");
       return;
     }
     if (busy) return;
@@ -2677,14 +3202,33 @@
     }
     updateLiveStatus("Listening… go ahead.");
   }
+  var lastInterruptAt = 0;
+  function interruptBot() {
+    // Explicit, always-available interrupt: stop the bot's speech and start listening.
+    // Idempotent: a second tap right after must not turn the mic back off.
+    lastInterruptAt = Date.now();
+    bargeCount += 1;
+    cancelSpeech();
+    liveActive = true;
+    updateLiveStatus("Go ahead, I'm listening.");
+    if (!(listening || recOpen)) tryStartMic();
+  }
   function startTalk() {
+    if (Date.now() - lastInterruptAt < 1200) { if (!(listening || recOpen)) tryStartMic(); return; }  // double-tap guard
+    if (isSpeakingNow()) { primeAudioForIOS(); interruptBot(); return; }
+    // Called synchronously from multiple gesture handlers (the talk button,
+    // the whole liveDemoStage tap area via window.SuperWhoLive.startTalk), so
+    // priming here covers all of them rather than duplicating the prime call
+    // at every call site.
+    primeAudioForIOS();
     liveActive = true;
     setVoice(true);
     var first = !log.childNodes.length;
     if (first) {
       add(WELCOME, "bot"); talkStage = talkStage || 1;
       speakWelcome();
-      updateLiveStatus("A short hello, then I'm listening.");
+      if (!micBtn || micBtn.hidden) showTextFallback("Voice isn't available in this browser. Type a message below.");
+      else updateLiveStatus("A short hello, then I'm listening.");
       whenSpeakIdle(function () { tryStartMic(); });
     } else if (listening || recOpen) {
       try { micBtn.click(); } catch (err) {}
@@ -2697,7 +3241,9 @@
     startTalk: startTalk,
     setActive: function (on) { liveActive = !!on; },
     showCard: showInfoCard,
-    offerForm: function (data) { if (data) applyForm(data); else maybeOfferForm(true); },
+    // An external explicit trigger (a dedicated CTA calling this directly) is
+    // its own consent, so it goes straight to the real handoff, not staging.
+    offerForm: function (data) { if (data) applyFormReal(data); else maybeOfferForm(true); },
     // Read-only snapshot for the Get your Who form's attribution/summary build.
     getContext: function () {
       return {
@@ -2710,10 +3256,12 @@
   };
   if (liveTalk) liveTalk.addEventListener("click", function (e) {
     e.preventDefault();
+    primeAudioForIOS();
     startTalk();
   });
   if (liveForm) liveForm.addEventListener("submit", function (e) {
     e.preventDefault();
+    primeAudioForIOS();
     var msg = liveInput ? liveInput.value.trim() : "";
     if (!msg) return;
     liveActive = true;

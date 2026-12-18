@@ -216,6 +216,149 @@ check("demo and hints include the package transition and panel tags, with no pri
   });
 });
 
+
+check("handoff yes never says sent: it asks them to check the card and tap Confirm and Submit", function () {
+  var msg = logic.HANDOFF_CHECK_CARD;
+  assert.ok(msg && msg.length > 0);
+  assert.ok(!/\bsent\b|\bsubmitted\b|\bon its way\b|\bwill follow up\b/i.test(msg), "must not claim anything was sent");
+  assert.ok(/request card/i.test(msg));
+  assert.ok(/Confirm and Submit/.test(msg));
+  assert.ok(!/[—–]|\s-\s/.test(msg), "no dashes");
+  assert.ok(msg.length <= 160, "keep it short and speakable");
+
+  var fs = require("fs");
+  var html = fs.readFileSync(require("path").join(__dirname, "index.html"), "utf8");
+  var start = html.indexOf("if (awaitingHandoffConsent) {");
+  var end = html.indexOf("declineHandoff();\n    }", start);
+  assert.ok(start !== -1 && end > start, "consent branch found");
+  var branch = html.slice(start, end);
+  assert.ok(branch.indexOf("confirmHandoff()") !== -1);
+  assert.ok(branch.indexOf("HANDOFF_CHECK_CARD") !== -1, "uses the check-card line");
+  assert.ok(!/I've sent|sent that|sent it|will follow up soon/i.test(branch), "consent branch must not claim a send");
+  assert.ok(branch.indexOf('"' + msg + '"') !== -1, "inline fallback matches the logic copy");
+
+  var conf = html.slice(html.indexOf("function confirmHandoff()"), html.indexOf("function declineHandoff()"));
+  assert.ok(conf.indexOf("swTalk") === -1, "confirmHandoff must not send");
+
+  var talk = html.indexOf("window.swTalk({");
+  var receiptLine = html.indexOf("receiptText.textContent = \"We got your request.");
+  var thenIdx = html.indexOf(".then(function (res)", talk);
+  assert.ok(talk !== -1 && thenIdx > talk && receiptLine > thenIdx, "success copy only after a successful submit response");
+  assert.ok(html.slice(thenIdx, receiptLine).indexOf("res.ok === false") !== -1, "failed response throws before the success copy");
+});
+
+check("name capture: lead-in is case-insensitive and keeps their spelling", function () {
+  var cases = [
+    ["My name is Jim", "Jim"],
+    ["my name is Jim Smith", "Jim Smith"],
+    ["MY NAME IS Sarah", "Sarah"],
+    ["I'm Dana and I run a bakery", "Dana"],
+    ["I’m Dana", "Dana"],
+    ["Hi, I am Marcus Lee.", "Marcus Lee"],
+    ["This is Rosa from the salon", "Rosa"],
+    ["Hey there. this is Grace", "Grace"],
+    ["My name's Kofi", "Kofi"],
+    ["I'm a roofer and my name is Dave", "Dave"],
+    ["I'm interested, my name is Ana", "Ana"]
+  ];
+  cases.forEach(function (c) {
+    assert.strictEqual(logic.extractName(c[0]), c[1], JSON.stringify(c[0]));
+  });
+});
+
+check("name capture: lead-ins followed by non-names capture nothing", function () {
+  [
+    "I'm interested",
+    "I'm Interested in the COO package",
+    "I am a roofer",
+    "I am A roofer",
+    "I'm an insurance agent",
+    "I'm the owner",
+    "I'm The Owner",
+    "I'm not sure",
+    "I'm just looking",
+    "I'm Just looking",
+    "I'm looking for help",
+    "This is hard",
+    "This is Really hard",
+    "I am in real estate",
+    "i'm drowning in follow-ups",
+    "I'm so busy",
+    "I'm",
+    ""
+  ].forEach(function (t) {
+    assert.strictEqual(logic.extractName(t), "", JSON.stringify(t));
+  });
+  assert.strictEqual(logic.extractName("I'm Jim Really"), "Jim", "trailing non-name words are dropped");
+});
+
+check("name capture: lowercase and all-caps names are kept exactly as typed", function () {
+  [
+    ["my name is dave", "dave"],
+    ["my name is jim", "jim"],
+    ["MY NAME IS dave", "dave"],
+    ["MY NAME IS DAVE", "DAVE"],
+    ["Hi, i am sarah", "sarah"],
+    ["i'm dana", "dana"],
+    ["I’M KOFI", "KOFI"],
+    ["this is rosa from the salon", "rosa"],
+    ["my name is dave smith", "dave smith"],
+    ["my name is dave and i run a shop", "dave"],
+    ["i am sarah, i coach church planters", "sarah"],
+    ["I'm Sterling", "Sterling"]
+  ].forEach(function (c) {
+    assert.strictEqual(logic.extractName(c[0]), c[1], JSON.stringify(c[0]));
+  });
+});
+
+check("name capture: hyphenated names are captured whole", function () {
+  [
+    ["I am Mary-Ann", "Mary-Ann"],
+    ["my name is mary-ann", "mary-ann"],
+    ["MY NAME IS MARY-ANN", "MARY-ANN"],
+    ["This is Jean-Luc Picard", "Jean-Luc Picard"],
+    ["i'm anne-marie and i run a bakery", "anne-marie"]
+  ].forEach(function (c) {
+    assert.strictEqual(logic.extractName(c[0]), c[1], JSON.stringify(c[0]));
+  });
+});
+
+check("name capture: non-names stay rejected in any case", function () {
+  [
+    "i'm interested",
+    "I'M INTERESTED",
+    "i am a roofer",
+    "I AM A ROOFER",
+    "i'm looking for help",
+    "I'M LOOKING",
+    "i'm not sure",
+    "I'M NOT SURE",
+    "i'm just curious",
+    "i'm here",
+    "i'm calling about the coo package",
+    "i'm from texas",
+    "i'm with a small agency",
+    "i'm good",
+    "i'm ready",
+    "i'm new to this",
+    "i am the owner",
+    "i'm the CEO",
+    "i'm hiring",
+    "I'M LAUNCHING A COURSE",
+    "i'm self-employed",
+    "i'm excited",
+    "i'm frustrated with follow-ups",
+    "this is awesome",
+    "this is exactly what i need",
+    "this is my business",
+    "i'm a realtor",
+    "i'm in real estate",
+    "i'm so overwhelmed"
+  ].forEach(function (t) {
+    assert.strictEqual(logic.extractName(t), "", JSON.stringify(t));
+  });
+});
+
 if (fails) {
   console.error("\n" + fails + " failed");
   process.exit(1);
