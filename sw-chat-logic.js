@@ -413,6 +413,376 @@
 
   var MINI_HINT = "Rules: talk like a warm, caring person; contractions; short sentences; one question at a time; you are an AI and say so plainly when asked, never claim to be a person; never say \"virtual assistant\"; no promised results or endorsements; no em dashes; ask line of work first, then the toughest part, then what would change if it got fixed; after that, demo a full SuperWho dashboard and team (not only a page) tailored to their work and pain; the smart page and basic package cover the essentials, and for serious owners doing at least $10k to $20k a month who want 10x, the COO package or the CEO multiple-teams package is the best fit; savings can be tens or hundreds of thousands without giving prices or telling them to fire their team; they oversee a team of SuperWhos; end with one question and Get your Who; add [[panel:social]] or [[panel:coo]] style tags when you discuss a capability or package, never read them aloud; SuperWho is a mission and a way of life, not a tool or product; tags [[card:whos]] [[card:tenx]] [[card:mission]] or [[form|name=|business=|need=|email=|phone=|weeds=Lead gen]] when ready. Visitor: ";
 
+
+  // ---- End-of-speech rule -------------------------------------------------
+  // How long to wait after the last committed words before sending. A finished
+  // sentence goes quickly; short or trailing fragments ("and", "so", a comma,
+  // "I run a...") wait longer so a natural pause never sends half a thought.
+  var END_SILENCE_MIN_MS = 1500;
+  var END_SILENCE_MAX_MS = 4000;
+  var SHORT_COMPLETE = /^(yes|yeah|yep|yup|no|nope|nah|sure|ok|okay|thanks|thank you|stop|go ahead|please do|not now|no thanks|no thank you|that'?s (it|all))[.!?\s]*$/i;
+  var TRAILING_CONNECTOR = /(?:\b(?:and|but|so|because|cause|then|or|if|when|while|like|um+|uh+|er|hmm+|the|a|an|to|of|for|with|in|on|at|my|our|your|is|are|was|were|i|i'm|im|i've|that|which|who|about|by|from|as|also|plus|kind of|sort of)|[,;:\u2014-])\s*$/i;
+  function endSilenceMs(text) {
+    var t = String(text || "").replace(/\s+/g, " ").trim();
+    if (!t) return END_SILENCE_MS;
+    if (SHORT_COMPLETE.test(t)) return END_SILENCE_MIN_MS;
+    if (TRAILING_CONNECTOR.test(t)) return END_SILENCE_MAX_MS;
+    var words = t.split(" ").length;
+    if (words <= 2) return 2600;
+    if (/[.!?]["')\]]*$/.test(t)) return words >= 4 ? 1600 : 2300;
+    if (words >= 8) return 1800;
+    return END_SILENCE_MS;
+  }
+
+  // ---- Echo filter: never transcribe the bot's own voice --------------------
+  // Fuzzy, order-tolerant matching against what the bot just said. Rules:
+  //  - Only active while the bot is speaking, or for a short window right after.
+  //  - While speaking, a single word, or a 2 to 3 word phrase made only of the
+  //    bot's own words, is dropped (the recognizer is hearing the speaker).
+  //  - Only while speaking: a run of 4+ words at the START of a transcript that
+  //    matches the bot's text is stripped; the visitor's own words after it stay.
+  //  - 4+ word segments where 60% or more of the words are in the bot's text are
+  //    treated as an echo (tolerates recognizer errors and dropped words).
+  //  - Words are never removed from the middle or end, so "it's all word of
+  //    mouth really" and "word of mouth" survive intact.
+  function normTok(w) { return String(w || "").toLowerCase().replace(/[\u2018\u2019']/g, "").replace(/[^a-z0-9]+/g, ""); }
+  function toks(s) {
+    return String(s || "").trim().split(/\s+/).filter(Boolean).map(function (raw) { return { raw: raw, n: normTok(raw) }; }).filter(function (t) { return t.n; });
+  }
+  var ECHO_RATIO = 0.6;
+  var ECHO_PREFIX_MIN = 4;
+  var ECHO_WINDOW_MS = 800;
+  function botIndex(botTexts) {
+    var list = toks((botTexts || []).join(" . ")).map(function (t) { return t.n; });
+    var set = {};
+    list.forEach(function (w) { set[w] = true; });
+    return { list: list, set: set, joined: " " + list.join(" ") + " " };
+  }
+  function stripEcho(transcript, botTexts, opts) {
+    opts = opts || {};
+    var speaking = opts.speaking !== false && !opts.inWindowOnly;
+    var inWindow = !!opts.inWindow || !!opts.inWindowOnly;
+    var tk = toks(transcript);
+    var raw = String(transcript || "").trim();
+    var keep = { text: raw, removed: 0, total: tk.length, echo: false };
+    if (!tk.length) return keep;
+    var bot = botIndex(botTexts);
+    if (!bot.list.length || (!speaking && !inWindow)) return keep;
+    var words = tk.map(function (t) { return t.n; });
+    var total = words.length;
+    var all = { text: "", removed: total, total: total, echo: true };
+    var start = 0;
+    if (speaking) {
+      if (total === 1) return all;
+      if (total <= 3 && words.every(function (w) { return bot.set[w]; })) return all;
+      for (var L = Math.min(total, 14); L >= ECHO_PREFIX_MIN; L--) {
+        if (bot.joined.indexOf(" " + words.slice(0, L).join(" ") + " ") !== -1) { start = L; break; }
+      }
+    }
+    var rest = words.slice(start);
+    if (!rest.length) return all;
+    if (rest.length >= 4) {
+      var hit = rest.filter(function (w) { return bot.set[w]; }).length;
+      if (hit / rest.length >= ECHO_RATIO) return all;
+    }
+    if (!start) return keep;
+    return { text: tk.slice(start).map(function (t) { return t.raw; }).join(" "), removed: start, total: total, echo: false };
+  }
+  function isEcho(transcript, botTexts, opts) { return stripEcho(transcript, botTexts, opts).echo; }
+  var FUNCTION_WORDS = {i:1,a:1,an:1,the:1,and:1,to:1,of:1,in:1,it:1,is:1,you:1,we:1,my:1,me:1,so:1,but:1,or:1,im:1,ill:1,ive:1};
+  // A barge-in needs 3 or more words that are NOT in the bot's own text.
+  function isBargeIn(text, botTexts) {
+    var bot = botIndex(botTexts);
+    // Very common function words ("i", "the", "you"...) are in every bot sentence, so
+    // they cannot show the words are the bot's; they count as the visitor's own.
+    var fresh = toks(text).filter(function (t) { return !bot.set[t.n] || FUNCTION_WORDS[t.n]; });
+    var content = fresh.filter(function (t) { return !FUNCTION_WORDS[t.n]; });
+    return fresh.length >= 3 && content.length >= 2;
+  }
+  // A bare spoken command to the bot ("stop", "wait", "hold on"). Only counts when the word is not
+  // part of what the bot itself just said.
+  var STOP_RE = /^(?:ok(?:ay)?\s+)?(?:stop(?:\s+talking)?|wait(?:\s+a\s+(?:second|sec|minute))?|hold\s+on|hang\s+on|pause|one\s+(?:second|sec|moment)|hold\s+up)$/;
+  function isStopCommand(text, botTexts) {
+    var t = toks(text).map(function (x) { return x.n; }).join(" ");
+    if (!STOP_RE.test(t)) return false;
+    var bot = botIndex(botTexts);
+    return !t.split(" ").every(function (w) { return !!bot.set[w]; });
+  }
+
+  // ---- Context-aware turn handling -------------------------------------------
+  // The visitor's text is always passed through unchanged. The same single chat
+  // call decides whether it answers the pending question, is a side question,
+  // or both, and says so in a tag at the start of the reply ([[turn:answer]],
+  // [[turn:side]], [[turn:both]]). The page strips the tag, and only commits the
+  // visitor's words to a stage when the tag says they answered it. Nothing is
+  // decided by keyword matching unless the reply comes back without a tag, and
+  // then only a short, plainly conversational message counts as a side question.
+  var TURN_TAG_ANY = /\[\[\s*turn\s*:\s*(answer|side|both)\s*\]\]/i;
+  // Strips a well-formed [[turn:xxx]] anywhere, plus a short malformed tag at the very START only
+  // ("[[turn:answer" with no closing). It never deletes anything else: reply text is never at risk.
+  var TURN_TAG_ALL = /\[\[\s*turn\s*:\s*(\w*)\s*\]\]/gi;
+  var TURN_TAG_PREFIX = /^\s*\[{1,2}\s*turn\s*:?\s*(?:(answer|side|both)\b)?\s*\]{0,2}[ \t]*/i;
+  // Dec 16 fix: a model reply that starts with an internal note about its prompt or
+  // instructions ("I need to flag something: the data in this prompt looks inconsistent ...")
+  // before the [[turn:...]] tag. The note is never for the visitor, so drop everything before
+  // the tag when that leading text talks about the prompt, instructions, placeholders or data.
+  var META_NOTE_RE = /\b(?:prompt|instructions?|placeholder|inconsistent|the data|data in|as an ai language|system message|i need to flag|note to self|my reasoning)\b/i;
+  function stripLeadingMetaNote(reply) {
+    var s = String(reply == null ? "" : reply);
+    var m = /\[\[\s*turn\s*:/i.exec(s);
+    if (m && m.index > 0) {
+      var before = s.slice(0, m.index);
+      if (META_NOTE_RE.test(before)) return { text: s.slice(m.index), stripped: before.trim() };
+    }
+    // No tag, but the reply opens with a meta paragraph followed by a blank line: drop that paragraph.
+    var pm = /^\s*([^\n]{0,400}?)\n\s*\n/.exec(s);
+    if (pm && META_NOTE_RE.test(pm[1]) && /^\s*(?:i need to flag|note:|note to self|the (?:prompt|data|instructions?)\b)/i.test(pm[1])) {
+      return { text: s.slice(pm[0].length), stripped: pm[1].trim() };
+    }
+    return { text: s, stripped: "" };
+  }
+  // A message that only gives contact details or wraps up ("My name is Chief Test and my
+  // email is chief.test@example.com. That's everything.") is not an answer to a stage question.
+  function isContactOnly(msg) {
+    var s = String(msg || "");
+    if (!s.trim()) return false;
+    var hadContact = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(s) || /(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/.test(s) || /\b(?:my name is|my name's|this is|i am|i'm)\s+[A-Za-z]/i.test(s);
+    if (!hadContact) return false;
+    var rest = s
+      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, " ")
+      .replace(/(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/g, " ")
+      .replace(/\b(?:my name is|my name's|this is|i am|i'm)\s+[A-Za-z]+(?:-[A-Za-z]+)*(?:\s+[A-Z][A-Za-z-]*)?/gi, " ")
+      .toLowerCase().replace(/[^a-z'\s]/g, " ");
+    var filler = /^(?:and|my|email|e|mail|address|is|phone|number|cell|call|text|me|at|you|can|reach|contact|that|thats|that's|it|all|everything|i|have|got|for|now|thanks|thank|please|here|the|best|way|to|or|im|i'm|name|so|ok|okay|yes|sure)$/;
+    var words = rest.split(/\s+/).filter(Boolean).filter(function (w) { return !filler.test(w); });
+    return words.length === 0;
+  }
+
+  // ---- Dec 16 path fixes: skips, corrections, pain given with the line of work ----
+  // "Can we skip that one?", "I'd rather skip that question", "pass", "next question".
+  var SKIP_RE = /\b(?:skip(?:\s+(?:it|that|this|that one|this one|the question|that question|this question))?|pass(?:\s+on\s+(?:that|this|it))?|next question|move on|rather not (?:say|answer|get into)|prefer not to (?:say|answer)|don'?t want to (?:say|answer)|no comment)\b/i;
+  function isSkipRequest(msg) {
+    var t = cleanLower(msg);
+    if (!t || t.split(" ").length > 12) return false;
+    if (!SKIP_RE.test(t)) return false;
+    // "I skip lunch because estimates pile up" is a real answer, not a skip.
+    return !/\b(?:because|since|estimate|lead|client|customer|money|time|follow)\b/.test(t);
+  }
+  // "Actually, sorry, it's a pressure washing business." / "I meant roofing" / "change that to plumbing".
+  var CORRECTION_LEAD = /^\s*(?:(?:oh|oops|wait|no|sorry|actually|correction)[\s,.!:-]+)*(?:actually|sorry|oops|correction|i meant|i mean|wait|no)\b[\s,.!:-]*/i;
+  var CORRECTION_ANY = /\b(?:actually|i meant|i mean|correction|change that to|sorry,? (?:it'?s|i)|not .{1,40}, (?:it'?s|i))\b/i;
+  function extractCorrection(msg) {
+    var s = String(msg || "").replace(/[\u2018\u2019]/g, "'").trim();
+    if (!s || s.split(/\s+/).length > 20) return null;
+    if (!CORRECTION_ANY.test(s) && !CORRECTION_LEAD.test(s)) return null;
+    var m = /\b(?:change (?:that|it) to|it'?s (?:actually )?(?:a|an)|it is (?:actually )?(?:a|an)|i (?:actually )?(?:run|own|have|do)(?: a| an)?|i meant(?: a| an)?|i mean(?: a| an)?|we(?:'re| are) (?:a|an))\s+([a-z][a-z &'/-]{2,60}?)\s*(?:[.!,;]|$)/i.exec(s);
+    if (!m) return null;
+    var val = m[1].trim().replace(/\s+/g, " ").replace(/^(?:a|an|the)\s+/i, "");
+    if (/^(?:problem|question|mistake|typo|joke|thing)\b/i.test(val)) return null;
+    if (!/\b(?:business|company|service|services|shop|agency|practice|studio|store|firm|work|contractor|contracting|cleaning|washing|roofing|plumbing|landscaping|coaching|consulting|ministry|church|clinic|salon|restaurant|bakery|realty|real estate|construction|painting|hvac|electric|electrical|repair|rental|rentals|hosting|photography|design|marketing|trucking|daycare|nonprofit)\b/i.test(val)) return null;
+    return { business: val.charAt(0).toUpperCase() + val.slice(1) };
+  }
+  // "I run a window cleaning business, and the toughest part is following up on estimates."
+  var PAIN_IN_WORK_RE = /^(.{6,140}?)[\s,;.]*(?:\b(?:and|but|so)\b[\s,]*)?((?:the |my )?(?:toughest|hardest|biggest|worst|main)\s+(?:part|problem|challenge|struggle|headache|issue|pain(?: point)?)(?:\s+of\s+(?:it|my work|my job|the job|the work|my business))?\s+(?:is|has been|right now is)\s+.{4,240})$/i;
+  function splitWorkAndPain(msg) {
+    var s = String(msg || "").replace(/\s+/g, " ").trim();
+    var m = PAIN_IN_WORK_RE.exec(s);
+    if (!m) return null;
+    var work = m[1].replace(/[\s,;.]+$/, "").trim();
+    if (work.split(/\s+/).length < 2) return null;
+    var pain = m[2].trim();
+    pain = pain.charAt(0).toUpperCase() + pain.slice(1);
+    if (!/[.!?]$/.test(pain)) pain += ".";
+    return { work: work, pain: pain };
+  }
+  // Prompt for a skipped stage question: acknowledge, then move to the next scripted question.
+  function skipPrompt(stage, msg, work, voiceMode) {
+    var next = stage === "work" ? TOUGHEST_ASK : IF_FIXED_ASK;
+    return storedLine("Their line of work is", work) + "The visitor's latest message is: \"" + clipText(msg, 200) + "\". They would rather skip your last question, and that's completely fine. Say no problem in a few warm words, do not ask the skipped question again, then ask exactly this question: " + next + " One question only. Do not start a demo yet. Talk like a warm, confident, interested person. Contractions, short sentences, no em dashes. You are an AI and say so plainly when asked. Never say virtual assistant." + lengthHint(voiceMode) + NO_META_NOTE;
+  }
+  var GENERAL_NEED = "General SuperWho inquiry";
+
+  function parseTurnTag(reply) {
+    var s = String(reply == null ? "" : reply);
+    var tag = null;
+    var text = s.replace(TURN_TAG_ALL, function (all, w) {
+      w = String(w || "").toLowerCase();
+      if (!tag && (w === "answer" || w === "side" || w === "both")) tag = w;
+      return " ";
+    });
+    var pm = TURN_TAG_PREFIX.exec(text);
+    if (pm) {
+      var w2 = String(pm[1] || "").toLowerCase();
+      if (!tag && (w2 === "answer" || w2 === "side" || w2 === "both")) tag = w2;
+      text = text.slice(pm[0].length);
+    }
+    // An unclosed marker anywhere else ("... [[turn:answer What's the ..." or a trailing "[[turn:"):
+    // remove only the marker itself (brackets, "turn:", and answer/side/both), never the words after it.
+    text = text.replace(/\[{1,2}\s*turn\s*:\s*(?:(answer|side|both)\b)?\s*\]{0,2}/gi, function (all, w) {
+      w = String(w || "").toLowerCase();
+      if (!tag && w) tag = w;
+      return " ";
+    });
+    // A reply cut off in the middle of the marker: a trailing "[[", "[[t", "[[tu", "[[turn", "[[turn :".
+    text = text.replace(/\[\[\s*(?:t(?:u(?:r(?:n\s*:?)?)?)?)?\s*$/i, "");
+    text = text.replace(/[ \t]{2,}/g, " ").trim();
+    return { tag: tag, text: text };
+  }
+  // The line to show when the model sent only a tag. stageNow is the stage AFTER this turn was
+  // committed, so an answered question is never asked again.
+  function tagOnlyFallback(stageNow) {
+    var pq = PENDING_QUESTION[stageNow];
+    return pq ? "Got it. " + pq : "Got it. Go ahead, I'm listening.";
+  }
+  // ---- Cross-tab receipt gate (pure functions over a plain object; the page keeps it in localStorage)
+  var RECEIPT_DONE_MS = 120000, RECEIPT_INFLIGHT_MS = 30000;
+  function receiptKey(f) {
+    f = f || {};
+    return [f.name, f.email, f.phone, f.business, f.weeds, f.need].map(function (x) {
+      return String(x == null ? "" : x).toLowerCase().replace(/\s+/g, " ").trim();
+    }).join("|");
+  }
+  // Returns "done" (another tab already sent this exact request), "wait" (another tab is sending it now),
+  // or "send" (this tab now owns it: an in-flight mark is written before anything is sent).
+  function receiptGate(store, key, tab, now) {
+    store.recent = store.recent || {}; store.inflight = store.inflight || {};
+    var d = store.recent[key];
+    if (d && d.tab !== tab && now - d.ts < RECEIPT_DONE_MS) return "done";
+    var f = store.inflight[key];
+    if (f && f.tab !== tab && now - f.ts < RECEIPT_INFLIGHT_MS) return "wait";
+    store.inflight[key] = { ts: now, tab: tab };
+    return "send";
+  }
+  // True when another tab already sent this exact request recently (used when Web Locks decide who sends).
+  function receiptDone(store, key, tab, now) {
+    var d = (store.recent || {})[key];
+    return !!(d && d.tab !== tab && now - d.ts < RECEIPT_DONE_MS);
+  }
+  function receiptRelease(store, key, tab, ok, id, now) {
+    store.recent = store.recent || {}; store.inflight = store.inflight || {};
+    if (store.inflight[key] && store.inflight[key].tab === tab) delete store.inflight[key];
+    if (ok) store.recent[key] = { ts: now, tab: tab, id: id };
+    Object.keys(store.recent).forEach(function (k) { if (now - store.recent[k].ts > 600000) delete store.recent[k]; });
+    return store;
+  }
+  function turnHint(pendingQuestion) {
+    // Kept short: the fixed-stage prompt is already long and the server caps a message at 4,000 characters.
+    var pq = pendingQuestion ? " (pending question: " + pendingQuestion + ")" : "";
+    return " FIRST, start your reply with exactly one tag, judged by meaning and never by keywords: [[turn:answer]] if they answered your last question" + pq + ", [[turn:side]] if it is only a side question or remark (can you hear me, are you an AI, what does it cost, repeat that), [[turn:both]] if it does both. A real answer that mentions cost or asks if you are real is still [[turn:answer]] or [[turn:both]]. For [[turn:side]], answer briefly and plainly (no exact pricing in chat) and do not ask your next scripted question. For [[turn:both]], answer the side part in one short sentence first, then continue as instructed above.";
+  }
+  var PENDING_QUESTION = { work: "What line of work are you in?", pain: "What's the toughest part of your work right now?", fixed: "And if that got fixed, what would change for you?" };
+
+  // Fallback only, for a reply that comes back with no tag: a short,
+  // plainly conversational message is a side question; anything longer or
+  // containing a real statement is treated as an answer. Never throws a
+  // message away; it only decides whether the stage is filled.
+  var QPATTERNS = [
+    /\b(?:did|do|can|could|will|would|are) you (?:hear|catch|get|understand|follow|listen)/,
+    /\bcan you hear me\b/, /\bhear me\b/, /\bcatch (?:that|what|my)\b/,
+    /\b(?:are|were|r) (?:you|u) (?:still )?(?:there|here|listening|with me|hearing|recording)/, /\byou (?:still )?there\b/,
+    /\b(?:are|r) (?:you|u) (?:a |an )?(?:real|actual|live|human|person|bot|robot|ai|machine|recording|recorded)\b/,
+    /\bis (?:this|that|it) (?:a )?(?:real|live|recorded|recording|bot|ai|human|person)\b/,
+    /\bwho am i (?:talking|speaking) (?:to|with)\b/, /\bwho are you\b/, /\bwho is jim\b/,
+    /\bhow much (?:does|is|do|would|will|are|for|to|it|this|that|per|a month|a year)\b/, /\bhow much\s*[?.!]?$/,
+    /\bwhat does (?:it|this|that) cost\b/, /\bwhat(?:'s| is) the (?:price|cost|pricing)\b/, /\btell me about the (?:price|pricing|cost)\b/,
+    /\b(?:is|are) (?:it|this|that) (?:expensive|free|cheap|pricey)\b/, /\bhow expensive\b/, /^free\s*\??$/, /\bwhat'?s the catch\b/,
+    /\bwhat did i (?:just )?say\b/, /\bwhat was i saying\b/, /\bdo you remember what i (?:said|told)\b/,
+    /\bwhat (?:kind of |type of |sort of )?(?:\w+ ){0,2}did i (?:just )?(?:say|tell|mention)\b/, /\bdid i (?:just )?(?:tell|mention) (?:you|u)\b/, /\bdo you (?:remember|know|recall) (?:what|which) (?:kind of |type of )?(?:\w+ ){0,2}i (?:run|do|have|said|told)\b/,
+    /\b(?:say that again|repeat that|repeat the question|what did you say|sorry,? what|come again|what was (?:the|that) question|what was that)\b/,
+    /\b(?:please repeat|repeat please|can you repeat|could you repeat|say it again)\b/, /^repeat\b/,
+    /^pardon\b/, /\bpardon me\b/, /\bbeg your pardon\b/,
+    /\b(?:slow down|speak slower|talk slower|too fast|a bit slower|little slower)\b/,
+    /\bi didn'?t (?:catch|hear|get) (?:that|what|you)\b/, /\bwhat do you mean\b/, /\bdid that (?:go through|work|send)\b/,
+    /\bwhat(?:'s| is) super ?who\b/, /\bwhat (?:do|does) (?:you|super ?who) do\b/, /\bwhat are you\b/,
+    /\b(?:you(?:'re| are)|you aren'?t|you'?re not) (?:not )?(?:catching|hearing|understanding|listening)\b/, /\bnot (?:catching|hearing|getting) (?:what|me|it|anything)\b/,
+    /\btrying to have a conversation\b/, /\bcan'?t hear (?:you|me)\b/
+  ];
+  var NEGATED_Q = /\b(?:don'?t|do not|never|not sure|no idea|wonder(?:ing)?|can'?t (?:tell|say|see))\b[^?]{0,24}\bhow much\b/;
+  var CONTEXT_CHECK_RE = /\bwhat (?:kind of |type of |sort of )?(?:\w+ ){0,3}did i (?:just )?(?:say|tell|mention)\b|\bwhat did i (?:just )?(?:say|tell you|mention)\b|\bdo you (?:remember|know|recall) what i (?:said|told|mentioned)\b/;
+  var BARE_FILLER = /^(?:hello+|hi+|hey+|um+|uh+|huh|what|hmm+|yo|anyone|excuse me)[?.!,\s]*$/i;
+  var STRONG_START = /^(?:did|can|could|do|does|are|were|will|would|is|how much (?:does|is|do|would|for)|what did|what was|what do you mean|who are|who is|repeat|pardon|sorry)\b/;
+  function cleanLower(msg) { return String(msg || "").toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, " ").trim(); }
+  function matchQuestion(t) {
+    for (var i = 0; i < QPATTERNS.length; i++) { var m = QPATTERNS[i].exec(t); if (m) return m; }
+    return null;
+  }
+  function isMetaQuestion(msg) {
+    var t = cleanLower(msg);
+    if (!t) return false;
+    if (BARE_FILLER.test(t)) return true;
+    // A context check ("What kind of business did I just tell you I run?") is a side question at any length.
+    if (CONTEXT_CHECK_RE.test(t)) return true;
+    var words = t.split(" ").length;
+    if (!(words <= 8 || (words <= 10 && STRONG_START.test(t)))) return false;
+    if (NEGATED_Q.test(t)) return false;
+    if (!matchQuestion(t)) return false;
+    // "<statement>, <question>" is a real answer plus a question, not a side question.
+    return !splitStatement(msg).question;
+  }
+  // Fallback split of "<statement>, <question>" so the statement can fill the stage.
+  function splitStatement(msg) {
+    var s = String(msg || "").trim();
+    var t = cleanLower(s);
+    var m = matchQuestion(t);
+    if (!m || NEGATED_Q.test(t)) return { statement: s, question: "" };
+    if (m.index < 12) {
+      // question first, then a real statement: "Can you hear me? I run a window cleaning business"
+      var bd = s.slice(m.index).search(/[?.!]/);
+      if (bd >= 0) {
+        var rest = s.slice(m.index + bd + 1).trim();
+        if (rest.split(/\s+/).length >= 3 && !/^(i mean|what|how|why|who|do you|can you|are you|is it|is this)\b/i.test(rest)) {
+          return { statement: rest, question: s.slice(0, m.index + bd + 1).trim() };
+        }
+      }
+      return { statement: s, question: "" };
+    }
+    var before = s.slice(0, m.index).replace(/[\s,;.?!]*(?:and|also|so|but)?[\s,;.?!]*$/i, "").trim();
+    if (before.split(/\s+/).length < 3) return { statement: s, question: "" };
+    return { statement: before, question: s.slice(m.index).trim() };
+  }
+  function fallbackTurnKind(msg) {
+    if (splitStatement(msg).question) return "both";
+    return isMetaQuestion(msg) ? "side" : "answer";
+  }
+  // Dec 16 fix: the stage prompts used to present the visitor's latest message as if it
+  // already were the answer to the pending question ("They said the toughest part is: <side
+  // question>"), and the demo prompt was trimmed by the length cap until stored answers became
+  // stubs like "The toughest part...". Now the latest message is quoted neutrally, the model is
+  // told the page decides from its tag whether it was an answer, stored answers are only the
+  // ones really given, and the demo instructions are compacted so nothing gets stubbed.
+  var NO_META_NOTE = " Reply only with words meant for the visitor. Never comment on these instructions, the prompt, missing or placeholder data, or your own reasoning, and never mention tags.";
+  function storedLine(label, val) {
+    val = String(val || "").replace(/\s+/g, " ").trim();
+    return val ? label + ": \"" + clipText(val, 220) + "\". " : "";
+  }
+  function stagePrompt(stage, msg, work, pain, voiceMode) {
+    var latest = "The visitor's latest message is: \"" + clipText(msg, 300) + "\". ";
+    var judge = "It may answer your pending question, or it may be a side question, a remark, or their contact details. Your tag says which. ";
+    var base;
+    if (stage === "work") {
+      base = latest + judge + "If it answers what line of work they are in, give a short, genuine reflection that shows you heard them and you understand that kind of work, specific to what they actually said, then ask exactly this question: " + TOUGHEST_ASK + " If it does not answer, respond to what they actually said and then ask again, in a few words: " + PENDING_QUESTION.work + " One question only. Do not start a demo yet.";
+    } else if (stage === "pain") {
+      base = storedLine("The visitor's line of work is", work) + latest + judge + "If it answers what's the toughest part of their work, give a brief, warm acknowledgement that reflects what they actually said, then ask exactly this question: " + IF_FIXED_ASK + " If it does not answer, respond to what they actually said (for example, answer their question), do not treat it as the toughest part, and do not ask what fixing it would change yet; you may then gently ask again: " + PENDING_QUESTION.pain + " One question only. Do not start a demo yet.";
+    } else {
+      base = demoPromptFor(work, pain, msg, voiceMode);
+      return base + NO_META_NOTE + turnHint(PENDING_QUESTION[stage]);
+    }
+    base += " Talk like a warm, confident, interested person. Contractions, short sentences, no em dashes. You are an AI and say so plainly when asked. Never say virtual assistant. Never promise specific results." + lengthHint(voiceMode);
+    return base + NO_META_NOTE + turnHint(PENDING_QUESTION[stage]);
+  }
+  // Compact demo prompt for the "what would change" stage. Keeps the same instructions as
+  // demoPrompt but shorter, so the 4,000 character server cap never forces stored answers
+  // or the visitor's message to be cut down to stubs.
+  function demoPromptFor(work, pain, msg, voiceMode) {
+    return "You already asked about their line of work and the toughest part of that work, and asked what would change if that got fixed. " +
+      storedLine("Their line of work is", work) + storedLine("The toughest part is", pain) +
+      "The visitor's latest message is: \"" + clipText(msg, 300) + "\". It may answer what would change, or it may be a side question, a remark, or their contact details; your tag says which. " +
+      "Now stretch their imagination. Start with a SuperWho page as a foot in the door, then go deeper on a full SuperWho dashboard and a team of SuperWhos, tailored to their work and pain. Pick the single most relevant of: marketing, research, emails, content creation, social media posting, community building, course and module creation, community management, calendars, creating and sending texts, placing voice calls to clients and prospects, website development and management, receivables reports and collections, financial analytics, spreadsheets, and writing books and reports. " +
+      "The smart page and basic package cover the essentials. For serious owners doing at least $10k to $20k a month who want 10x, the COO package or the CEO multiple-teams package is the best fit; describe what fits, and what they will not have to think about anymore. Do not give pricing. A SuperWho can save tens of thousands of dollars, even hundreds of thousands, by covering work that used to need paid people. Do not tell them to get rid of their human team. They would oversee a team of SuperWhos who report to them and to their lead SuperWho. " +
+      "Talk like a warm, confident, interested person. Contractions, short sentences, one idea at a time. No em dashes. You are an AI and say so plainly when asked. Never say virtual assistant. Never promise specific results. After the demo, end with one question and mention the Get your Who next step." +
+      PANEL_TAG_HINT + lengthHint(voiceMode);
+  }
+
   function createUtteranceBuffer() {
     return { finals: [], interim: "" };
   }
@@ -445,7 +815,7 @@
     var display = getDisplayText(buf);
     if (opts.userStopped) return !!(committed || display);
     if (!committed) return false;
-    if (elapsedSilenceMs < END_SILENCE_MS) return false;
+    if (elapsedSilenceMs < endSilenceMs(committed)) return false;
     if (buf.interim && !opts.listeningEnded) return false;
     return true;
   }
@@ -574,7 +944,36 @@
     limitPanelIds: limitPanelIds,
     topicMentionedIn: topicMentionedIn,
     HANDOFF_CHECK_CARD: HANDOFF_CHECK_CARD,
-    extractName: extractName
+    extractName: extractName,
+    END_SILENCE_MIN_MS: END_SILENCE_MIN_MS,
+    END_SILENCE_MAX_MS: END_SILENCE_MAX_MS,
+    endSilenceMs: endSilenceMs,
+    stripEcho: stripEcho,
+    isEcho: isEcho,
+    isBargeIn: isBargeIn,
+    ECHO_WINDOW_MS: ECHO_WINDOW_MS,
+    ECHO_RATIO: ECHO_RATIO,
+    isMetaQuestion: isMetaQuestion,
+    isContactOnly: isContactOnly,
+    isSkipRequest: isSkipRequest,
+    extractCorrection: extractCorrection,
+    splitWorkAndPain: splitWorkAndPain,
+    skipPrompt: skipPrompt,
+    GENERAL_NEED: GENERAL_NEED,
+    stripLeadingMetaNote: stripLeadingMetaNote,
+    splitStatement: splitStatement,
+    fallbackTurnKind: fallbackTurnKind,
+    parseTurnTag: parseTurnTag,
+    isStopCommand: isStopCommand,
+    tagOnlyFallback: tagOnlyFallback,
+    receiptKey: receiptKey,
+    receiptGate: receiptGate,
+    receiptDone: receiptDone,
+    RECEIPT_INFLIGHT_MS: RECEIPT_INFLIGHT_MS,
+    receiptRelease: receiptRelease,
+    turnHint: turnHint,
+    stagePrompt: stagePrompt,
+    PENDING_QUESTION: PENDING_QUESTION
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = api;
