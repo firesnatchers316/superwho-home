@@ -1078,8 +1078,34 @@
     .sw-quote cite { font-style: normal; font-size: 15px; color: var(--muted); }
     .sw-end { text-align: center; padding: 44px 0 22px; border-top: 1px solid var(--line); }
     .sw-end p { color: var(--muted); font-size: 17px; margin: 0 0 16px; }
-    .sw-preview-ribbon { position: fixed; z-index: 99999; left: 0; right: 0; top: 0; background: #F0C040; color: #1A1200; font: 600 12.5px/1.3 "IBM Plex Mono", monospace; text-align: center; padding: 7px 10px; letter-spacing: .02em; }
-    body.has-preview-ribbon { padding-top: 36px; }
+    .sw-preview-ribbon {
+      position: sticky; z-index: 99999; top: 0;
+      background: #101F35; color: #F0C040;
+      border-bottom: 1px solid rgba(240, 192, 64, 0.45);
+      font: 600 12.5px/1.35 "IBM Plex Mono", monospace;
+      text-align: center;
+      padding: 8px 14px;
+      padding-top: calc(8px + env(safe-area-inset-top, 0px));
+    }
+    @media (max-width: 768px) {
+      body.has-preview-ribbon .hero-stage { min-height: 0; overflow: visible; }
+      body.has-preview-ribbon .hero-inner {
+        min-height: 0;
+        justify-content: flex-start;
+        padding-top: 8px;
+        padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      }
+      body.has-preview-ribbon .live-demo {
+        order: 0;
+        flex: 0 0 auto;
+        padding-top: 16px;
+      }
+      body.has-preview-ribbon .live-demo-visual { display: none; }
+      body.has-preview-ribbon .live-demo-log.has-next-step {
+        max-height: none;
+        overflow: visible;
+      }
+    }
     .sw-review-slot { border: 2px dashed #F0C040; border-radius: 18px; padding: 14px; margin: 0 0 16px; }
     .sw-review-slot .sw-tag { color: #F0C040; }
     /* ===== end draft additions ===== */
@@ -3475,10 +3501,6 @@
     document.body.classList.add("has-preview-ribbon");
     var ribbon = document.getElementById("swPreviewRibbon");
     if (ribbon) ribbon.hidden = false;
-    var note = document.createElement("div");
-    note.className = "live-msg is-bot";
-    note.textContent = "Preview: pick a next step below. You'll see the request card first, and confirming it stays on this device.";
-    liveLog.appendChild(note);
     var card = showNextStepCard({
       name: "Preview Visitor",
       email: "preview@example.com",
@@ -3487,11 +3509,6 @@
       need: "A look at the guided next step",
       weeds: "Other"
     }, { liveOnly: true });
-    if (card && card.scrollIntoView) {
-      setTimeout(function () {
-        try { card.scrollIntoView({ block: "center" }); } catch (err2) {}
-      }, 60);
-    }
   })();
 })();
 </script>
